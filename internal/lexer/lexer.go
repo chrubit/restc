@@ -111,9 +111,9 @@ func (l *Lexer) scanNormal() token.Token {
 		case char == backquote:
 			return l.scanRawString(start)
 		case char == lbrace:
-			return l.scanDelimiter(token.LBRACE, start)
+			return l.scanBrace(token.LBRACE, start)
 		case char == rbrace:
-			return l.scanDelimiter(token.RBRACE, start)
+			return l.scanBrace(token.RBRACE, start)
 		case char == lbrack:
 			l.bracketDepth++
 			return l.scanDelimiter(token.LBRACK, start)
@@ -143,6 +143,15 @@ func (l *Lexer) skipBlanks() {
 // current offset.
 func (l *Lexer) emit(kind token.Kind, start int) token.Token {
 	return token.Token{Kind: kind, Pos: l.file.Pos(start), Text: l.src[start:l.offset]}
+}
+
+// scanBrace returns the brace at start. A list cannot contain a brace, so
+// one inside a list means its "]" is missing. Forgetting the open brackets
+// keeps the newlines after the brace visible, so the parser can recover at
+// the next line instead of losing the rest of the file.
+func (l *Lexer) scanBrace(kind token.Kind, start int) token.Token {
+	l.bracketDepth = 0
+	return l.scanDelimiter(kind, start)
 }
 
 // scanDelimiter returns the one-byte token at start.

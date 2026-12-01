@@ -94,6 +94,8 @@ func TestNext(t *testing.T) {
 		{"nested lists", "[[a], [b,\n c]]\nx", []lexeme{lbrackTok, lbrackTok, word("a"), rbrackTok, commaTok, lbrackTok, word("b"), commaTok, word("c"), rbrackTok, rbrackTok, nlTok, word("x")}},
 		{"comment in list", "[a, // c\n b]", []lexeme{lbrackTok, word("a"), commaTok, comment("// c"), word("b"), rbrackTok}},
 		{"stray bracket keeps newlines", "]\nx", []lexeme{rbrackTok, nlTok, word("x")}},
+		{"closing brace ends an unclosed list", "[a\n}\nx", []lexeme{lbrackTok, word("a"), rbraceTok, nlTok, word("x")}},
+		{"opening brace ends an unclosed list", "[a {\nx", []lexeme{lbrackTok, word("a"), lbraceTok, nlTok, word("x")}},
 		{"comment ends word", `foo//c`, []lexeme{word("foo"), comment("//c")}},
 		{"comment to line end", "a // c\nb", []lexeme{word("a"), comment("// c"), nlTok, word("b")}},
 		{"comment before CRLF", "// c\r\nb", []lexeme{comment("// c"), crlfTok, word("b")}},
