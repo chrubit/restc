@@ -1,0 +1,273 @@
+version v1
+
+enum BookStatus {
+	available
+	on-loan
+	retired
+}
+
+// Concurrency token, returned as a header and echoed back in `If-Match`.
+object Versioned {
+	etag: string! { example "v7" }
+}
+
+// Book
+//
+// A title held by the library, independent of its physical copies.
+object Book {
+	// Catalog identifier.
+	id: integer! { example 42 }
+
+	// ISBN-13 without hyphens.
+	isbn: string! {
+		pattern "^97[89][0-9]{10}$"
+		example "9780441013593"
+	}
+	title: string! {
+		minLength 1
+		maxLength 300
+		example "Dune"
+	}
+	authors: string![]! {
+		minItems 1
+		maxItems 20
+		unique
+		item { maxLength 120 }
+		example ["Frank Herbert"]
+	}
+	published: date { example "1965-08-01" }
+
+	// ISO 639-1 language code.
+	language: string {
+		pattern "^[a-z]{2}$"
+		example "en"
+	}
+	availability: BookStatus! { example available }
+	copies: integer! {
+		minimum 0
+		example 3
+	}
+	rating: number {
+		minimum 0
+		maximum 5
+		example 4.5
+	}
+	replacement_cost: decimal {
+		scale 2
+		example "24.90"
+	}
+	labels: string[string] {
+		key { pattern "^[a-z][a-z0-9_]*$" }
+		item { maxLength 63 }
+		example { shelf "A3" }
+	}
+	cover_thumbnail: bytes { example "iVBORw0KGgo=" }
+	created_at: timestamp! { example "2026-11-30T14:00:00Z" }
+	updated_at: timestamp! { example "2026-11-30T14:00:00Z" }
+}
+
+object CreateBook {
+	isbn: string! {
+		pattern "^97[89][0-9]{10}$"
+		example "9780441013593"
+	}
+	title: string! {
+		minLength 1
+		maxLength 300
+		example "Dune"
+	}
+	authors: string![]! {
+		minItems 1
+		maxItems 20
+		unique
+		item { maxLength 120 }
+		example ["Frank Herbert"]
+	}
+	published: date { example "1965-08-01" }
+	language: string {
+		pattern "^[a-z]{2}$"
+		default "en"
+		example "en"
+	}
+	copies: integer {
+		minimum 1
+		default 1
+		example 2
+	}
+	replacement_cost: decimal {
+		scale 2
+		example "24.90"
+	}
+	labels: string[string] {
+		key { pattern "^[a-z][a-z0-9_]*$" }
+		item { maxLength 63 }
+		example { shelf "A3" }
+	}
+}
+
+// Partial update. Every field is optional, and defaults are not allowed.
+object UpdateBook {
+	if_match: string {
+		in header
+		example "v7"
+	}
+	title: string {
+		minLength 1
+		maxLength 300
+		example "Dune Messiah"
+	}
+	published: date { example "1969-10-15" }
+	copies: integer {
+		minimum 0
+		example 4
+	}
+	replacement_cost: decimal {
+		scale 2
+		example "19.90"
+	}
+	labels: string[string] {
+		key { pattern "^[a-z][a-z0-9_]*$" }
+		item { maxLength 63 }
+		example { shelf "B1" }
+	}
+}
+
+object ListBooks {
+	q: string {
+		in query
+		maxLength 100
+		example "dune"
+	}
+	availability: BookStatus { in query }
+	language: string {
+		in query
+		pattern "^[a-z]{2}$"
+		example "en"
+	}
+	ids: integer![] {
+		in query { delimiter "," }
+		maxItems 50
+		item { minimum 1 }
+		example [42, 43]
+	}
+}
+
+object RetireBook {
+	reason: string {
+		maxLength 500
+		example "Water damage"
+	}
+}
+
+// The body is the image itself.
+object CoverUpload {
+	encoding raw {
+		mediaTypes ["image/png", "image/jpeg"]
+		maxSize 2MB
+	}
+}
+
+response GotBook {
+	status 200
+	body Book
+	header Versioned
+}
+
+response CreatedBook {
+	status 201
+	body Book
+	header Versioned
+}
+
+response UpdatedBook {
+	status 200
+	body Book
+	header Versioned
+}
+
+response RetiredBook {
+	status 200
+	body Book
+}
+
+// Item type of the paginated catalog listing.
+response ListedBook {
+	status 200
+	body Book
+}
+
+// The catalog. Readable by anyone and writable by staff only.
+resource Books {
+	path /books
+	access public
+
+	get ListBooks {
+		paginate cursor {
+			size {
+				default 25
+				maximum 100
+			}
+		}
+		request ListBooks
+		response ListedBook
+	}
+
+	post CreateBook {
+		access protected {
+			scheme Oidc { scopes ["library.staff"] }
+		}
+		use Idempotency
+		request CreateBook
+		response CreatedBook
+		response BookIsbnTaken
+	}
+}
+
+resource BookItem {
+	path /books/:id {
+		// Catalog identifier.
+		id: integer! {
+			minimum 1
+			example 42
+		}
+	}
+	access public
+	response BookNotFound
+
+	get GetBook { response GotBook }
+
+	patch UpdateBook {
+		access protected {
+			scheme Oidc { scopes ["library.staff"] }
+		}
+		request UpdateBook
+		response UpdatedBook
+		response PreconditionFailed
+	}
+
+	delete DeleteBook {
+		access protected {
+			scheme Oidc { scopes ["library.staff"] }
+		}
+		response Deleted
+	}
+
+	post RetireBook {
+		action retire
+		access protected {
+			scheme Oidc { scopes ["library.staff"] }
+		}
+		request RetireBook
+		response RetiredBook
+		response BookHasActiveLoans
+	}
+
+	post UploadCover {
+		action cover
+		access protected {
+			scheme Oidc { scopes ["library.staff"] }
+		}
+		request CoverUpload
+		response CoverStored
+	}
+}

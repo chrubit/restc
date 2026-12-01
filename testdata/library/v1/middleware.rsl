@@ -1,0 +1,58 @@
+version v1
+
+enum LogLevel {
+	debug
+	info
+	warn
+	error
+}
+
+// Fixed-window rate limiting per caller.
+middleware RateLimit {
+	phase pre
+	response RateLimited
+
+	response {
+		ratelimit_remaining: integer! { in header }
+	}
+
+	limit: integer {
+		default 100
+		minimum 1
+	}
+	window: duration { default "PT1M" }
+}
+
+// Structured request logging. Always on, and cannot be skipped.
+middleware AccessLog {
+	phase post
+	skippable false
+
+	request {
+		x_request_id: string { in header }
+	}
+	response {
+		x_request_id: string! { in header }
+	}
+
+	level: LogLevel { default info }
+	redact: string[] { default ["authorization", "cookie"] }
+}
+
+// Lets clients retry POSTs safely. Replay storage is the application's job.
+middleware Idempotency {
+	phase post
+	response IdempotencyKeyReused
+	response RequestInFlight
+
+	request {
+		idempotency_key: string {
+			in header
+			minLength 8
+			maxLength 64
+			example "6f1c9a52-8d3e-4b7a-9c10-2f5e8a1d7b34"
+		}
+	}
+
+	ttl: duration { default "PT24H" }
+}

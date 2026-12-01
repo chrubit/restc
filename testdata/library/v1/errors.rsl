@@ -1,0 +1,74 @@
+version v1
+
+// Wraps every error response. The shape is ours. Code, message and details
+// come from the standard error model.
+envelope Failure {
+	status 4xx
+	status 5xx
+
+	ok: bool! { value false }
+	code: string! { value self.error.code }
+	message: string! { value self.error.message }
+	details: json { value self.error.details }
+}
+
+response BookNotFound {
+	status 404
+
+	id: integer! { example 42 }
+}
+
+response MemberNotFound {
+	status 404
+
+	id: integer! { example 7 }
+}
+
+response LoanNotFound {
+	status 404
+
+	id: integer! { example 1001 }
+}
+
+response BookIsbnTaken {
+	status 409
+
+	isbn: string! { example "9780441013593" }
+}
+
+response BookUnavailable {
+	status 409
+	code book.unavailable
+
+	id: integer! { example 42 }
+	availability: BookStatus! { example on-loan }
+}
+
+response BookHasActiveLoans {
+	status 409
+
+	id: integer! { example 42 }
+	active_loans: integer! { example 2 }
+}
+
+response LoanLimitReached {
+	status 409
+	code loan.limit_reached
+
+	member_id: integer! { example 7 }
+	max_loans: integer! { example 5 }
+}
+
+response LoanAlreadyReturned {
+	status 409
+
+	id: integer! { example 1001 }
+}
+
+response IdempotencyKeyReused { status 422 }
+
+response RequestInFlight { status 409 }
+
+response Deleted { status 204 }
+
+response CoverStored { status 204 }

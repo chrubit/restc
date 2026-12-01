@@ -1,0 +1,115 @@
+version v1
+
+enum MembershipStatus {
+	active
+	suspended
+	expired
+}
+
+// How a member prefers to be reached. Tagged by a sibling field, because the
+// email and phone members are both strings.
+union ContactMethod {
+	email: string { format email }
+	phone: string { pattern "^[+][1-9][0-9]{7,14}$" }
+	none: empty
+}
+
+object Member {
+	id: integer! { example 7 }
+	name: string! {
+		minLength 1
+		maxLength 120
+		example "Ana Souza"
+	}
+	email: string! {
+		format email
+		sensitive
+		example "ana@example.com"
+	}
+	contact_method: string { example "email" }
+	contact: ContactMethod {
+		hook self.contact_method
+		example "ana@example.com"
+	}
+	membership: MembershipStatus! { example active }
+	joined: date! { example "2024-03-18" }
+}
+
+object CreateMember {
+	name: string! {
+		minLength 1
+		maxLength 120
+		example "Ana Souza"
+	}
+	email: string! {
+		format email
+		sensitive
+		example "ana@example.com"
+	}
+	contact_method: string { example "phone" }
+	contact: ContactMethod {
+		hook self.contact_method
+		example "+5511999990000"
+	}
+}
+
+object ListMembers {
+	q: string {
+		in query
+		maxLength 100
+		example "ana"
+	}
+	membership: MembershipStatus { in query }
+}
+
+response GotMember {
+	status 200
+	body Member
+}
+
+response CreatedMember {
+	status 201
+	body Member
+}
+
+// Item type of the paginated member listing.
+response ListedMember {
+	status 200
+	body Member
+}
+
+// Members. Staff only, with a tighter rate limit.
+resource Members {
+	path /members
+	access protected {
+		scheme Oidc { scopes ["library.staff"] }
+	}
+	use RateLimit { limit 60 }
+
+	get ListMembers {
+		paginate offset { total }
+		request ListMembers
+		response ListedMember
+	}
+
+	post CreateMember {
+		use Idempotency
+		request CreateMember
+		response CreatedMember
+	}
+}
+
+resource MemberItem {
+	path /members/:id {
+		id: integer! {
+			minimum 1
+			example 7
+		}
+	}
+	access protected {
+		scheme Oidc { scopes ["library.staff"] }
+	}
+	response MemberNotFound
+
+	get GetMember { response GotMember }
+}

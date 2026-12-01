@@ -1,0 +1,18 @@
+version v1
+
+// OpenID Connect, with JWT access tokens issued by our identity provider.
+security Oidc {
+	default
+
+	scheme openid {
+		discovery "https://auth.library.example/.well-known/openid-configuration"
+		audience "library-api"
+		format JWT
+
+		// Browse the catalog and read loans.
+		scope "library.read"
+		
+		// Manage the catalog, members and loans.
+		scope "library.staff"
+	}
+}

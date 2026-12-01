@@ -1,0 +1,187 @@
+version v1
+
+enum LoanStatus {
+	active
+	returned
+	overdue
+}
+
+object Loan {
+	id: integer! { example 1001 }
+	book_id: integer! { example 42 }
+	member_id: integer! { example 7 }
+	state: LoanStatus! { example active }
+	period: duration! { example "P14D" }
+	loaned_at: timestamp! { example "2026-11-30T14:00:00Z" }
+	due: date! { example "2026-12-14" }
+	returned_at: timestamp { example "2026-12-10T09:30:00Z" }
+}
+
+object CreateLoan {
+	book_id: integer! {
+		minimum 1
+		example 42
+	}
+	member_id: integer! {
+		minimum 1
+		example 7
+	}
+	period: duration {
+		default "P14D"
+		example "P21D"
+	}
+}
+
+object ReturnLoan {
+	notes: string {
+		maxLength 500
+		example "Cover slightly worn"
+	}
+}
+
+object ListLoans {
+	member_id: integer {
+		in query
+		minimum 1
+		example 7
+	}
+	state: LoanStatus { in query }
+}
+
+object StreamLoans {
+	state: LoanStatus { in query }
+}
+
+object LoanBatch { loans: Loan![]! }
+
+object LoanSkipped {
+	id: integer! { example 1001 }
+	reason: string! { example "corrupt record" }
+}
+
+object StreamFailure {
+	reason: string! { example "backend unavailable" }
+}
+
+response GotLoan {
+	status 200
+	body Loan
+}
+
+response CreatedLoan {
+	status 201
+	body Loan
+}
+
+response ReturnedLoan {
+	status 200
+	body Loan
+}
+
+// Item type of the paginated loan listing.
+response ListedLoan {
+	status 200
+	body Loan
+}
+
+// Server-sent stream of loans, resumable with Last-Event-ID.
+response LoanStream {
+	status 200
+	encoding sse { resumable }
+
+	// A batch of loans.
+	loans: LoanBatch
+	// One loan could not be read. The stream continues.
+	skipped: LoanSkipped { error }
+	// Nothing more to send.
+	completed: empty { terminal }
+	failed: StreamFailure {
+		terminal
+		error
+	}
+}
+
+// Loans. Members with "library.read" can read; only staff change or stream them.
+resource Loans {
+	path /loans
+	access protected {
+		scheme Oidc { scopes ["library.read"] }
+	}
+
+	get ListLoans {
+		paginate cursor
+		request ListLoans
+		response ListedLoan
+	}
+
+	post CreateLoan {
+		access protected {
+			scheme Oidc { scopes ["library.staff"] }
+		}
+		use Idempotency
+		request CreateLoan
+		response CreatedLoan
+		response BookUnavailable
+		response LoanLimitReached
+		response MemberNotFound
+		response BookNotFound
+	}
+
+	get StreamLoans {
+		action stream
+		access protected {
+			scheme Oidc { scopes ["library.staff"] }
+		}
+		request StreamLoans
+		response LoanStream
+	}
+}
+
+resource LoanItem {
+	path /loans/:id {
+		id: integer! {
+			minimum 1
+			example 1001
+		}
+	}
+	access protected {
+		scheme Oidc { scopes ["library.read"] }
+	}
+	response LoanNotFound
+
+	get GetLoan { response GotLoan }
+
+	post ReturnLoan {
+		action return
+		access protected {
+			scheme Oidc { scopes ["library.staff"] }
+		}
+		request ReturnLoan
+		response ReturnedLoan
+		response LoanAlreadyReturned
+	}
+}
+
+object LoanOverdue {
+	loan: Loan!
+	days_overdue: integer! {
+		minimum 1
+		example 3
+	}
+}
+
+// One member per event type, tagged by the sibling `event` field.
+union LoanEventData {
+	loan.created: Loan
+	loan.returned: Loan
+	loan.overdue: LoanOverdue
+}
+
+// Delivered to subscriber endpoints for every loan event.
+webhook LoanEventHook {
+	signature "hmac-sha256"
+
+	event: string! { example "loan.created" }
+	sent_at: timestamp! { example "2026-11-30T14:00:00Z" }
+	data: LoanEventData! { hook self.event }
+}

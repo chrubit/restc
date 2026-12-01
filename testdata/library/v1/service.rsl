@@ -1,0 +1,25 @@
+version v1
+
+// A lending library: catalog, members and loans.
+service Library {
+	title "Library API"
+	base /api/v1
+
+	use AccessLog
+	use RateLimit { limit 300 }
+}
+
+// Liveness probe. Public, and exempt from rate limiting.
+resource Health {
+	path /health
+	access public
+	skip RateLimit
+
+	get GetHealth { response Healthy }
+}
+
+response Healthy {
+	status 200
+
+	ok: bool! { example true }
+}
