@@ -1,0 +1,26 @@
+File security.rsl
+	Stmt 1:1 version
+		Name WORD "v1"
+	Stmt 4:1 security
+		Doc
+			Comment 3:1 "// OpenID Connect, with JWT access tokens issued by our identity provider."
+		Name WORD "Oidc"
+		Body
+			Stmt 5:2 default
+			Stmt 7:2 scheme
+				Name WORD "openid"
+				Body
+					Stmt 8:3 discovery
+						Name STRING "\"https://auth.library.example/.well-known/openid-configuration\""
+					Stmt 9:3 audience
+						Name STRING "\"library-api\""
+					Stmt 10:3 format
+						Name WORD "JWT"
+					Stmt 13:3 scope
+						Doc
+							Comment 12:3 "// Browse the catalog and read loans."
+						Name STRING "\"library.read\""
+					Stmt 16:3 scope
+						Doc
+							Comment 15:3 "// Manage the catalog, members and loans."
+						Name STRING "\"library.staff\""

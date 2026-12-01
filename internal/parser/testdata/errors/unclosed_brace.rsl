@@ -1,0 +1,6 @@
+version v1
+
+object Open { // ERROR "\"{\" is never closed"
+	id: integer!
+	object Inner {
+	}

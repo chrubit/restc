@@ -1,0 +1,14 @@
+version v1
+
+// Each broken statement is reported once, and parsing resumes after it.
+object One extra // ERROR "unexpected \"extra\""
+object Two {
+	id: integer! stray // ERROR "unexpected \"stray\""
+	name: string!
+	"bad" // ERROR "unexpected \"bad\""
+	tag: x!! // ERROR "malformed type"
+}
+object Three {
+	scopes [a b] // ERROR "expected \",\" or \"\\]\""
+}
+last bad bad // ERROR "unexpected \"bad\""

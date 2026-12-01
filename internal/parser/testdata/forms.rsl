@@ -1,0 +1,33 @@
+// A file with every statement form.
+version v1
+
+flag
+word name
+number 42
+string "text"
+raw `a
+b`
+
+// A declaration, with and without a body.
+id: integer!
+tags: string[]! { example ["a", "b"] }
+
+// Blocks, nested.
+object Loan {
+	// The loan identifier.
+	id: Loan![string]![]!
+	scope "library.read" // A trailing comment.
+	response {
+		in query
+	}
+}
+
+// Lists: empty, trailing comma, nested, and across lines.
+empty []
+scopes [a, b,]
+matrix [[a, 1], [], ["x"]]
+spread [a,
+	// A comment inside a list.
+	b] // After the list.
+one-line { a b }
+last

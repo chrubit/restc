@@ -1,0 +1,5 @@
+version v1
+
+scopes [a] { // ERROR "a statement with a list cannot have a body"
+	b
+}

@@ -1,0 +1,14 @@
+version v1
+
+"string" // ERROR "unexpected \"string\", expected a word to start a statement"
+42 // ERROR "unexpected \"42\", expected a word to start a statement"
+, // ERROR "unexpected \",\", expected a word to start a statement"
+
+// Skipping a statement that opens a body skips the whole body.
+{ // ERROR "unexpected \"{\", expected a word to start a statement"
+	a b
+	c: ]
+}
+
+// Parsing resumes with the next statement.
+after

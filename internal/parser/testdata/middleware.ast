@@ -1,0 +1,112 @@
+File middleware.rsl
+	Stmt 1:1 version
+		Name WORD "v1"
+	Stmt 3:1 enum
+		Name WORD "LogLevel"
+		Body
+			Stmt 4:2 debug
+			Stmt 5:2 info
+			Stmt 6:2 warn
+			Stmt 7:2 error
+	Stmt 11:1 middleware
+		Doc
+			Comment 10:1 "// Fixed-window rate limiting per caller."
+		Name WORD "RateLimit"
+		Body
+			Stmt 12:2 phase
+				Name WORD "pre"
+			Stmt 13:2 response
+				Name WORD "RateLimited"
+			Stmt 15:2 response
+				Body
+					Stmt 16:3 ratelimit_remaining
+						Colon 16:22
+						Type 16:24 integer required
+						Body
+							Stmt 16:35 in
+								Name WORD "header"
+			Stmt 19:2 limit
+				Colon 19:7
+				Type 19:9 integer
+				Body
+					Stmt 20:3 default
+						Name NUMBER "100"
+					Stmt 21:3 minimum
+						Name NUMBER "1"
+			Stmt 23:2 window
+				Colon 23:8
+				Type 23:10 duration
+				Body
+					Stmt 23:21 default
+						Name STRING "\"PT1M\""
+	Stmt 27:1 middleware
+		Doc
+			Comment 26:1 "// Structured request logging. Always on, and cannot be skipped."
+		Name WORD "AccessLog"
+		Body
+			Stmt 28:2 phase
+				Name WORD "post"
+			Stmt 29:2 skippable
+				Name WORD "false"
+			Stmt 31:2 request
+				Body
+					Stmt 32:3 x_request_id
+						Colon 32:15
+						Type 32:17 string
+						Body
+							Stmt 32:26 in
+								Name WORD "header"
+			Stmt 34:2 response
+				Body
+					Stmt 35:3 x_request_id
+						Colon 35:15
+						Type 35:17 string required
+						Body
+							Stmt 35:27 in
+								Name WORD "header"
+			Stmt 38:2 level
+				Colon 38:7
+				Type 38:9 LogLevel
+				Body
+					Stmt 38:20 default
+						Name WORD "info"
+			Stmt 39:2 redact
+				Colon 39:8
+				Type 39:10 string
+					Suffix []
+				Body
+					Stmt 39:21 default
+						List 39:29
+							Item STRING "\"authorization\""
+							Item STRING "\"cookie\""
+	Stmt 43:1 middleware
+		Doc
+			Comment 42:1 "// Lets clients retry POSTs safely. Replay storage is the application's job."
+		Name WORD "Idempotency"
+		Body
+			Stmt 44:2 phase
+				Name WORD "post"
+			Stmt 45:2 response
+				Name WORD "IdempotencyKeyReused"
+			Stmt 46:2 response
+				Name WORD "RequestInFlight"
+			Stmt 48:2 request
+				Body
+					Stmt 49:3 idempotency_key
+						Colon 49:18
+						Type 49:20 string
+						Body
+							Stmt 50:4 in
+								Name WORD "header"
+							Stmt 51:4 minLength
+								Name NUMBER "8"
+							Stmt 52:4 maxLength
+								Name NUMBER "64"
+							Stmt 53:4 example
+								Name STRING "\"6f1c9a52-8d3e-4b7a-9c10-2f5e8a1d7b34\""
+			Stmt 57:2 ttl
+				Colon 57:5
+				Type 57:7 duration
+				Body
+					Stmt 57:18 default
+						Name STRING "\"PT24H\""

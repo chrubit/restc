@@ -1,0 +1,11 @@
+version v1
+
+a: x[ // ERROR "malformed type \"x\\[\": missing \"\\]\""
+b: x!! // ERROR "malformed type \"x!!\": unexpected \"!\""
+c: 1x // ERROR "malformed type \"1x\": missing type name"
+d: x[1] // ERROR "malformed type \"x\\[1\\]\": unexpected \"1\""
+e: ![] // ERROR "malformed type \"!\\[\\]\": missing type name"
+f: x] // ERROR "malformed type \"x\\]\": unexpected \"\\]\""
+
+// A well-formed type on the next line is not affected.
+g: x![string]!

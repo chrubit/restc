@@ -1,0 +1,7 @@
+version v1
+
+// The lexer reports these, and the parser must not report them again.
+a "\q" // ERROR "invalid string literal"
+é // ERROR "illegal non-ASCII character"
+b!c // ERROR "outside a type"
+e: // ERROR "missing type"

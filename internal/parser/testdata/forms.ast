@@ -1,0 +1,75 @@
+File forms.rsl
+	Stmt 2:1 version
+		Doc
+			Comment 1:1 "// A file with every statement form."
+		Name WORD "v1"
+	Stmt 4:1 flag
+	Stmt 5:1 word
+		Name WORD "name"
+	Stmt 6:1 number
+		Name NUMBER "42"
+	Stmt 7:1 string
+		Name STRING "\"text\""
+	Stmt 8:1 raw
+		Name STRING "`a\nb`"
+	Stmt 12:1 id
+		Doc
+			Comment 11:1 "// A declaration, with and without a body."
+		Colon 12:3
+		Type 12:5 integer required
+	Stmt 13:1 tags
+		Colon 13:5
+		Type 13:7 string
+			Suffix [] required
+		Body
+			Stmt 13:19 example
+				List 13:27
+					Item STRING "\"a\""
+					Item STRING "\"b\""
+	Stmt 16:1 object
+		Doc
+			Comment 15:1 "// Blocks, nested."
+		Name WORD "Loan"
+		Body
+			Stmt 18:2 id
+				Doc
+					Comment 17:2 "// The loan identifier."
+				Colon 18:4
+				Type 18:6 Loan required
+					Suffix [string] required
+					Suffix [] required
+			Stmt 19:2 scope
+				Name STRING "\"library.read\""
+				Trailing
+					Comment 19:23 "// A trailing comment."
+			Stmt 20:2 response
+				Body
+					Stmt 21:3 in
+						Name WORD "query"
+	Stmt 26:1 empty
+		Doc
+			Comment 25:1 "// Lists: empty, trailing comma, nested, and across lines."
+		List 26:7
+	Stmt 27:1 scopes
+		List 27:8
+			Item WORD "a"
+			Item WORD "b"
+	Stmt 28:1 matrix
+		List 28:8
+			List 28:9
+				Item WORD "a"
+				Item NUMBER "1"
+			List 28:17
+			List 28:21
+				Item STRING "\"x\""
+	Stmt 29:1 spread
+		List 29:8
+			Item WORD "a"
+			Item WORD "b"
+		Trailing
+			Comment 31:5 "// After the list."
+	Stmt 32:1 one-line
+		Body
+			Stmt 32:12 a
+				Name WORD "b"
+	Stmt 33:1 last

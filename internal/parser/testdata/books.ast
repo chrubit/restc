@@ -1,0 +1,563 @@
+File books.rsl
+	Stmt 1:1 version
+		Name WORD "v1"
+	Stmt 3:1 enum
+		Name WORD "BookStatus"
+		Body
+			Stmt 4:2 available
+			Stmt 5:2 on-loan
+			Stmt 6:2 retired
+	Stmt 10:1 object
+		Doc
+			Comment 9:1 "// Concurrency token, returned as a header and echoed back in `If-Match`."
+		Name WORD "Versioned"
+		Body
+			Stmt 11:2 etag
+				Colon 11:6
+				Type 11:8 string required
+				Body
+					Stmt 11:18 example
+						Name STRING "\"v7\""
+	Stmt 17:1 object
+		Doc
+			Comment 14:1 "// Book"
+			Comment 15:1 "//"
+			Comment 16:1 "// A title held by the library, independent of its physical copies."
+		Name WORD "Book"
+		Body
+			Stmt 19:2 id
+				Doc
+					Comment 18:2 "// Catalog identifier."
+				Colon 19:4
+				Type 19:6 integer required
+				Body
+					Stmt 19:17 example
+						Name NUMBER "42"
+			Stmt 22:2 isbn
+				Doc
+					Comment 21:2 "// ISBN-13 without hyphens."
+				Colon 22:6
+				Type 22:8 string required
+				Body
+					Stmt 23:3 pattern
+						Name STRING "\"^97[89][0-9]{10}$\""
+					Stmt 24:3 example
+						Name STRING "\"9780441013593\""
+			Stmt 26:2 title
+				Colon 26:7
+				Type 26:9 string required
+				Body
+					Stmt 27:3 minLength
+						Name NUMBER "1"
+					Stmt 28:3 maxLength
+						Name NUMBER "300"
+					Stmt 29:3 example
+						Name STRING "\"Dune\""
+			Stmt 31:2 authors
+				Colon 31:9
+				Type 31:11 string required
+					Suffix [] required
+				Body
+					Stmt 32:3 minItems
+						Name NUMBER "1"
+					Stmt 33:3 maxItems
+						Name NUMBER "20"
+					Stmt 34:3 unique
+					Stmt 35:3 item
+						Body
+							Stmt 35:10 maxLength
+								Name NUMBER "120"
+					Stmt 36:3 example
+						List 36:11
+							Item STRING "\"Frank Herbert\""
+			Stmt 38:2 published
+				Colon 38:11
+				Type 38:13 date
+				Body
+					Stmt 38:20 example
+						Name STRING "\"1965-08-01\""
+			Stmt 41:2 language
+				Doc
+					Comment 40:2 "// ISO 639-1 language code."
+				Colon 41:10
+				Type 41:12 string
+				Body
+					Stmt 42:3 pattern
+						Name STRING "\"^[a-z]{2}$\""
+					Stmt 43:3 example
+						Name STRING "\"en\""
+			Stmt 45:2 availability
+				Colon 45:14
+				Type 45:16 BookStatus required
+				Body
+					Stmt 45:30 example
+						Name WORD "available"
+			Stmt 46:2 copies
+				Colon 46:8
+				Type 46:10 integer required
+				Body
+					Stmt 47:3 minimum
+						Name NUMBER "0"
+					Stmt 48:3 example
+						Name NUMBER "3"
+			Stmt 50:2 rating
+				Colon 50:8
+				Type 50:10 number
+				Body
+					Stmt 51:3 minimum
+						Name NUMBER "0"
+					Stmt 52:3 maximum
+						Name NUMBER "5"
+					Stmt 53:3 example
+						Name NUMBER "4.5"
+			Stmt 55:2 replacement_cost
+				Colon 55:18
+				Type 55:20 decimal
+				Body
+					Stmt 56:3 scale
+						Name NUMBER "2"
+					Stmt 57:3 example
+						Name STRING "\"24.90\""
+			Stmt 59:2 labels
+				Colon 59:8
+				Type 59:10 string
+					Suffix [string]
+				Body
+					Stmt 60:3 key
+						Body
+							Stmt 60:9 pattern
+								Name STRING "\"^[a-z][a-z0-9_]*$\""
+					Stmt 61:3 item
+						Body
+							Stmt 61:10 maxLength
+								Name NUMBER "63"
+					Stmt 62:3 example
+						Body
+							Stmt 62:13 shelf
+								Name STRING "\"A3\""
+			Stmt 64:2 cover_thumbnail
+				Colon 64:17
+				Type 64:19 bytes
+				Body
+					Stmt 64:27 example
+						Name STRING "\"iVBORw0KGgo=\""
+			Stmt 65:2 created_at
+				Colon 65:12
+				Type 65:14 timestamp required
+				Body
+					Stmt 65:27 example
+						Name STRING "\"2026-11-30T14:00:00Z\""
+			Stmt 66:2 updated_at
+				Colon 66:12
+				Type 66:14 timestamp required
+				Body
+					Stmt 66:27 example
+						Name STRING "\"2026-11-30T14:00:00Z\""
+	Stmt 69:1 object
+		Name WORD "CreateBook"
+		Body
+			Stmt 70:2 isbn
+				Colon 70:6
+				Type 70:8 string required
+				Body
+					Stmt 71:3 pattern
+						Name STRING "\"^97[89][0-9]{10}$\""
+					Stmt 72:3 example
+						Name STRING "\"9780441013593\""
+			Stmt 74:2 title
+				Colon 74:7
+				Type 74:9 string required
+				Body
+					Stmt 75:3 minLength
+						Name NUMBER "1"
+					Stmt 76:3 maxLength
+						Name NUMBER "300"
+					Stmt 77:3 example
+						Name STRING "\"Dune\""
+			Stmt 79:2 authors
+				Colon 79:9
+				Type 79:11 string required
+					Suffix [] required
+				Body
+					Stmt 80:3 minItems
+						Name NUMBER "1"
+					Stmt 81:3 maxItems
+						Name NUMBER "20"
+					Stmt 82:3 unique
+					Stmt 83:3 item
+						Body
+							Stmt 83:10 maxLength
+								Name NUMBER "120"
+					Stmt 84:3 example
+						List 84:11
+							Item STRING "\"Frank Herbert\""
+			Stmt 86:2 published
+				Colon 86:11
+				Type 86:13 date
+				Body
+					Stmt 86:20 example
+						Name STRING "\"1965-08-01\""
+			Stmt 87:2 language
+				Colon 87:10
+				Type 87:12 string
+				Body
+					Stmt 88:3 pattern
+						Name STRING "\"^[a-z]{2}$\""
+					Stmt 89:3 default
+						Name STRING "\"en\""
+					Stmt 90:3 example
+						Name STRING "\"en\""
+			Stmt 92:2 copies
+				Colon 92:8
+				Type 92:10 integer
+				Body
+					Stmt 93:3 minimum
+						Name NUMBER "1"
+					Stmt 94:3 default
+						Name NUMBER "1"
+					Stmt 95:3 example
+						Name NUMBER "2"
+			Stmt 97:2 replacement_cost
+				Colon 97:18
+				Type 97:20 decimal
+				Body
+					Stmt 98:3 scale
+						Name NUMBER "2"
+					Stmt 99:3 example
+						Name STRING "\"24.90\""
+			Stmt 101:2 labels
+				Colon 101:8
+				Type 101:10 string
+					Suffix [string]
+				Body
+					Stmt 102:3 key
+						Body
+							Stmt 102:9 pattern
+								Name STRING "\"^[a-z][a-z0-9_]*$\""
+					Stmt 103:3 item
+						Body
+							Stmt 103:10 maxLength
+								Name NUMBER "63"
+					Stmt 104:3 example
+						Body
+							Stmt 104:13 shelf
+								Name STRING "\"A3\""
+	Stmt 109:1 object
+		Doc
+			Comment 108:1 "// Partial update. Every field is optional, and defaults are not allowed."
+		Name WORD "UpdateBook"
+		Body
+			Stmt 110:2 if_match
+				Colon 110:10
+				Type 110:12 string
+				Body
+					Stmt 111:3 in
+						Name WORD "header"
+					Stmt 112:3 example
+						Name STRING "\"v7\""
+			Stmt 114:2 title
+				Colon 114:7
+				Type 114:9 string
+				Body
+					Stmt 115:3 minLength
+						Name NUMBER "1"
+					Stmt 116:3 maxLength
+						Name NUMBER "300"
+					Stmt 117:3 example
+						Name STRING "\"Dune Messiah\""
+			Stmt 119:2 published
+				Colon 119:11
+				Type 119:13 date
+				Body
+					Stmt 119:20 example
+						Name STRING "\"1969-10-15\""
+			Stmt 120:2 copies
+				Colon 120:8
+				Type 120:10 integer
+				Body
+					Stmt 121:3 minimum
+						Name NUMBER "0"
+					Stmt 122:3 example
+						Name NUMBER "4"
+			Stmt 124:2 replacement_cost
+				Colon 124:18
+				Type 124:20 decimal
+				Body
+					Stmt 125:3 scale
+						Name NUMBER "2"
+					Stmt 126:3 example
+						Name STRING "\"19.90\""
+			Stmt 128:2 labels
+				Colon 128:8
+				Type 128:10 string
+					Suffix [string]
+				Body
+					Stmt 129:3 key
+						Body
+							Stmt 129:9 pattern
+								Name STRING "\"^[a-z][a-z0-9_]*$\""
+					Stmt 130:3 item
+						Body
+							Stmt 130:10 maxLength
+								Name NUMBER "63"
+					Stmt 131:3 example
+						Body
+							Stmt 131:13 shelf
+								Name STRING "\"B1\""
+	Stmt 135:1 object
+		Name WORD "ListBooks"
+		Body
+			Stmt 136:2 q
+				Colon 136:3
+				Type 136:5 string
+				Body
+					Stmt 137:3 in
+						Name WORD "query"
+					Stmt 138:3 maxLength
+						Name NUMBER "100"
+					Stmt 139:3 example
+						Name STRING "\"dune\""
+			Stmt 141:2 availability
+				Colon 141:14
+				Type 141:16 BookStatus
+				Body
+					Stmt 141:29 in
+						Name WORD "query"
+			Stmt 142:2 language
+				Colon 142:10
+				Type 142:12 string
+				Body
+					Stmt 143:3 in
+						Name WORD "query"
+					Stmt 144:3 pattern
+						Name STRING "\"^[a-z]{2}$\""
+					Stmt 145:3 example
+						Name STRING "\"en\""
+			Stmt 147:2 ids
+				Colon 147:5
+				Type 147:7 integer required
+					Suffix []
+				Body
+					Stmt 148:3 in
+						Name WORD "query"
+						Body
+							Stmt 148:14 delimiter
+								Name STRING "\",\""
+					Stmt 149:3 maxItems
+						Name NUMBER "50"
+					Stmt 150:3 item
+						Body
+							Stmt 150:10 minimum
+								Name NUMBER "1"
+					Stmt 151:3 example
+						List 151:11
+							Item NUMBER "42"
+							Item NUMBER "43"
+	Stmt 155:1 object
+		Name WORD "RetireBook"
+		Body
+			Stmt 156:2 reason
+				Colon 156:8
+				Type 156:10 string
+				Body
+					Stmt 157:3 maxLength
+						Name NUMBER "500"
+					Stmt 158:3 example
+						Name STRING "\"Water damage\""
+	Stmt 163:1 object
+		Doc
+			Comment 162:1 "// The body is the image itself."
+		Name WORD "CoverUpload"
+		Body
+			Stmt 164:2 encoding
+				Name WORD "raw"
+				Body
+					Stmt 165:3 mediaTypes
+						List 165:14
+							Item STRING "\"image/png\""
+							Item STRING "\"image/jpeg\""
+					Stmt 166:3 maxSize
+						Name WORD "2MB"
+	Stmt 170:1 response
+		Name WORD "GotBook"
+		Body
+			Stmt 171:2 status
+				Name NUMBER "200"
+			Stmt 172:2 body
+				Name WORD "Book"
+			Stmt 173:2 header
+				Name WORD "Versioned"
+	Stmt 176:1 response
+		Name WORD "CreatedBook"
+		Body
+			Stmt 177:2 status
+				Name NUMBER "201"
+			Stmt 178:2 body
+				Name WORD "Book"
+			Stmt 179:2 header
+				Name WORD "Versioned"
+	Stmt 182:1 response
+		Name WORD "UpdatedBook"
+		Body
+			Stmt 183:2 status
+				Name NUMBER "200"
+			Stmt 184:2 body
+				Name WORD "Book"
+			Stmt 185:2 header
+				Name WORD "Versioned"
+	Stmt 188:1 response
+		Name WORD "RetiredBook"
+		Body
+			Stmt 189:2 status
+				Name NUMBER "200"
+			Stmt 190:2 body
+				Name WORD "Book"
+	Stmt 194:1 response
+		Doc
+			Comment 193:1 "// Item type of the paginated catalog listing."
+		Name WORD "ListedBook"
+		Body
+			Stmt 195:2 status
+				Name NUMBER "200"
+			Stmt 196:2 body
+				Name WORD "Book"
+	Stmt 200:1 resource
+		Doc
+			Comment 199:1 "// The catalog. Readable by anyone and writable by staff only."
+		Name WORD "Books"
+		Body
+			Stmt 201:2 path
+				Name WORD "/books"
+			Stmt 202:2 access
+				Name WORD "public"
+			Stmt 204:2 get
+				Name WORD "ListBooks"
+				Body
+					Stmt 205:3 paginate
+						Name WORD "cursor"
+						Body
+							Stmt 206:4 size
+								Body
+									Stmt 207:5 default
+										Name NUMBER "25"
+									Stmt 208:5 maximum
+										Name NUMBER "100"
+					Stmt 211:3 request
+						Name WORD "ListBooks"
+					Stmt 212:3 response
+						Name WORD "ListedBook"
+			Stmt 215:2 post
+				Name WORD "CreateBook"
+				Body
+					Stmt 216:3 access
+						Name WORD "protected"
+						Body
+							Stmt 217:4 scheme
+								Name WORD "Oidc"
+								Body
+									Stmt 217:18 scopes
+										List 217:25
+											Item STRING "\"library.staff\""
+					Stmt 219:3 use
+						Name WORD "Idempotency"
+					Stmt 220:3 request
+						Name WORD "CreateBook"
+					Stmt 221:3 response
+						Name WORD "CreatedBook"
+					Stmt 222:3 response
+						Name WORD "BookIsbnTaken"
+	Stmt 226:1 resource
+		Name WORD "BookItem"
+		Body
+			Stmt 227:2 path
+				Name WORD "/books/:id"
+				Body
+					Stmt 229:3 id
+						Doc
+							Comment 228:3 "// Catalog identifier."
+						Colon 229:5
+						Type 229:7 integer required
+						Body
+							Stmt 230:4 minimum
+								Name NUMBER "1"
+							Stmt 231:4 example
+								Name NUMBER "42"
+			Stmt 234:2 access
+				Name WORD "public"
+			Stmt 235:2 response
+				Name WORD "BookNotFound"
+			Stmt 237:2 get
+				Name WORD "GetBook"
+				Body
+					Stmt 237:16 response
+						Name WORD "GotBook"
+			Stmt 239:2 patch
+				Name WORD "UpdateBook"
+				Body
+					Stmt 240:3 access
+						Name WORD "protected"
+						Body
+							Stmt 241:4 scheme
+								Name WORD "Oidc"
+								Body
+									Stmt 241:18 scopes
+										List 241:25
+											Item STRING "\"library.staff\""
+					Stmt 243:3 request
+						Name WORD "UpdateBook"
+					Stmt 244:3 response
+						Name WORD "UpdatedBook"
+					Stmt 245:3 response
+						Name WORD "PreconditionFailed"
+			Stmt 248:2 delete
+				Name WORD "DeleteBook"
+				Body
+					Stmt 249:3 access
+						Name WORD "protected"
+						Body
+							Stmt 250:4 scheme
+								Name WORD "Oidc"
+								Body
+									Stmt 250:18 scopes
+										List 250:25
+											Item STRING "\"library.staff\""
+					Stmt 252:3 response
+						Name WORD "Deleted"
+			Stmt 255:2 post
+				Name WORD "RetireBook"
+				Body
+					Stmt 256:3 action
+						Name WORD "retire"
+					Stmt 257:3 access
+						Name WORD "protected"
+						Body
+							Stmt 258:4 scheme
+								Name WORD "Oidc"
+								Body
+									Stmt 258:18 scopes
+										List 258:25
+											Item STRING "\"library.staff\""
+					Stmt 260:3 request
+						Name WORD "RetireBook"
+					Stmt 261:3 response
+						Name WORD "RetiredBook"
+					Stmt 262:3 response
+						Name WORD "BookHasActiveLoans"
+			Stmt 265:2 post
+				Name WORD "UploadCover"
+				Body
+					Stmt 266:3 action
+						Name WORD "cover"
+					Stmt 267:3 access
+						Name WORD "protected"
+						Body
+							Stmt 268:4 scheme
+								Name WORD "Oidc"
+								Body
+									Stmt 268:18 scopes
+										List 268:25
+											Item STRING "\"library.staff\""
+					Stmt 270:3 request
+						Name WORD "CoverUpload"
+					Stmt 271:3 response
+						Name WORD "CoverStored"

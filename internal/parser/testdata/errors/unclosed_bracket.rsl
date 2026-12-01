@@ -1,0 +1,16 @@
+version v1
+
+object A {
+	scopes [a, b // ERROR "\"\\[\" is never closed"
+}
+
+// The closing brace above ended the list, so this line is parsed normally.
+object B {
+	scopes [a b] // ERROR "unexpected \"b\", expected \",\" or \"\\]\""
+}
+
+object C {
+	scopes [a, , b] // ERROR "unexpected \",\", expected a word, number, string or list"
+}
+
+scopes [a, b // ERROR "\"\\[\" is never closed"

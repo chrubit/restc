@@ -1,0 +1,395 @@
+File loans.rsl
+	Stmt 1:1 version
+		Name WORD "v1"
+	Stmt 3:1 enum
+		Name WORD "LoanStatus"
+		Body
+			Stmt 4:2 active
+			Stmt 5:2 returned
+			Stmt 6:2 overdue
+	Stmt 9:1 object
+		Name WORD "Loan"
+		Body
+			Stmt 10:2 id
+				Colon 10:4
+				Type 10:6 integer required
+				Body
+					Stmt 10:17 example
+						Name NUMBER "1001"
+			Stmt 11:2 book_id
+				Colon 11:9
+				Type 11:11 integer required
+				Body
+					Stmt 11:22 example
+						Name NUMBER "42"
+			Stmt 12:2 member_id
+				Colon 12:11
+				Type 12:13 integer required
+				Body
+					Stmt 12:24 example
+						Name NUMBER "7"
+			Stmt 13:2 state
+				Colon 13:7
+				Type 13:9 LoanStatus required
+				Body
+					Stmt 13:23 example
+						Name WORD "active"
+			Stmt 14:2 period
+				Colon 14:8
+				Type 14:10 duration required
+				Body
+					Stmt 14:22 example
+						Name STRING "\"P14D\""
+			Stmt 15:2 loaned_at
+				Colon 15:11
+				Type 15:13 timestamp required
+				Body
+					Stmt 15:26 example
+						Name STRING "\"2026-11-30T14:00:00Z\""
+			Stmt 16:2 due
+				Colon 16:5
+				Type 16:7 date required
+				Body
+					Stmt 16:15 example
+						Name STRING "\"2026-12-14\""
+			Stmt 17:2 returned_at
+				Colon 17:13
+				Type 17:15 timestamp
+				Body
+					Stmt 17:27 example
+						Name STRING "\"2026-12-10T09:30:00Z\""
+	Stmt 20:1 object
+		Name WORD "CreateLoan"
+		Body
+			Stmt 21:2 book_id
+				Colon 21:9
+				Type 21:11 integer required
+				Body
+					Stmt 22:3 minimum
+						Name NUMBER "1"
+					Stmt 23:3 example
+						Name NUMBER "42"
+			Stmt 25:2 member_id
+				Colon 25:11
+				Type 25:13 integer required
+				Body
+					Stmt 26:3 minimum
+						Name NUMBER "1"
+					Stmt 27:3 example
+						Name NUMBER "7"
+			Stmt 29:2 period
+				Colon 29:8
+				Type 29:10 duration
+				Body
+					Stmt 30:3 default
+						Name STRING "\"P14D\""
+					Stmt 31:3 example
+						Name STRING "\"P21D\""
+	Stmt 35:1 object
+		Name WORD "ReturnLoan"
+		Body
+			Stmt 36:2 notes
+				Colon 36:7
+				Type 36:9 string
+				Body
+					Stmt 37:3 maxLength
+						Name NUMBER "500"
+					Stmt 38:3 example
+						Name STRING "\"Cover slightly worn\""
+	Stmt 42:1 object
+		Name WORD "ListLoans"
+		Body
+			Stmt 43:2 member_id
+				Colon 43:11
+				Type 43:13 integer
+				Body
+					Stmt 44:3 in
+						Name WORD "query"
+					Stmt 45:3 minimum
+						Name NUMBER "1"
+					Stmt 46:3 example
+						Name NUMBER "7"
+			Stmt 48:2 state
+				Colon 48:7
+				Type 48:9 LoanStatus
+				Body
+					Stmt 48:22 in
+						Name WORD "query"
+	Stmt 51:1 object
+		Name WORD "StreamLoans"
+		Body
+			Stmt 52:2 state
+				Colon 52:7
+				Type 52:9 LoanStatus
+				Body
+					Stmt 52:22 in
+						Name WORD "query"
+	Stmt 55:1 object
+		Name WORD "LoanBatch"
+		Body
+			Stmt 55:20 loans
+				Colon 55:25
+				Type 55:27 Loan required
+					Suffix [] required
+	Stmt 57:1 object
+		Name WORD "LoanSkipped"
+		Body
+			Stmt 58:2 id
+				Colon 58:4
+				Type 58:6 integer required
+				Body
+					Stmt 58:17 example
+						Name NUMBER "1001"
+			Stmt 59:2 reason
+				Colon 59:8
+				Type 59:10 string required
+				Body
+					Stmt 59:20 example
+						Name STRING "\"corrupt record\""
+	Stmt 62:1 object
+		Name WORD "StreamFailure"
+		Body
+			Stmt 63:2 reason
+				Colon 63:8
+				Type 63:10 string required
+				Body
+					Stmt 63:20 example
+						Name STRING "\"backend unavailable\""
+	Stmt 66:1 response
+		Name WORD "GotLoan"
+		Body
+			Stmt 67:2 status
+				Name NUMBER "200"
+			Stmt 68:2 body
+				Name WORD "Loan"
+	Stmt 71:1 response
+		Name WORD "CreatedLoan"
+		Body
+			Stmt 72:2 status
+				Name NUMBER "201"
+			Stmt 73:2 body
+				Name WORD "Loan"
+	Stmt 76:1 response
+		Name WORD "ReturnedLoan"
+		Body
+			Stmt 77:2 status
+				Name NUMBER "200"
+			Stmt 78:2 body
+				Name WORD "Loan"
+	Stmt 82:1 response
+		Doc
+			Comment 81:1 "// Item type of the paginated loan listing."
+		Name WORD "ListedLoan"
+		Body
+			Stmt 83:2 status
+				Name NUMBER "200"
+			Stmt 84:2 body
+				Name WORD "Loan"
+	Stmt 88:1 response
+		Doc
+			Comment 87:1 "// Server-sent stream of loans, resumable with Last-Event-ID."
+		Name WORD "LoanStream"
+		Body
+			Stmt 89:2 status
+				Name NUMBER "200"
+			Stmt 90:2 encoding
+				Name WORD "sse"
+				Body
+					Stmt 90:17 resumable
+			Stmt 93:2 loans
+				Doc
+					Comment 92:2 "// A batch of loans."
+				Colon 93:7
+				Type 93:9 LoanBatch
+			Stmt 95:2 skipped
+				Doc
+					Comment 94:2 "// One loan could not be read. The stream continues."
+				Colon 95:9
+				Type 95:11 LoanSkipped
+				Body
+					Stmt 95:25 error
+			Stmt 97:2 completed
+				Doc
+					Comment 96:2 "// Nothing more to send."
+				Colon 97:11
+				Type 97:13 empty
+				Body
+					Stmt 97:21 terminal
+			Stmt 98:2 failed
+				Colon 98:8
+				Type 98:10 StreamFailure
+				Body
+					Stmt 99:3 terminal
+					Stmt 100:3 error
+	Stmt 105:1 resource
+		Doc
+			Comment 104:1 "// Loans. Members with \"library.read\" can read; only staff change or stream them."
+		Name WORD "Loans"
+		Body
+			Stmt 106:2 path
+				Name WORD "/loans"
+			Stmt 107:2 access
+				Name WORD "protected"
+				Body
+					Stmt 108:3 scheme
+						Name WORD "Oidc"
+						Body
+							Stmt 108:17 scopes
+								List 108:24
+									Item STRING "\"library.read\""
+			Stmt 111:2 get
+				Name WORD "ListLoans"
+				Body
+					Stmt 112:3 paginate
+						Name WORD "cursor"
+					Stmt 113:3 request
+						Name WORD "ListLoans"
+					Stmt 114:3 response
+						Name WORD "ListedLoan"
+			Stmt 117:2 post
+				Name WORD "CreateLoan"
+				Body
+					Stmt 118:3 access
+						Name WORD "protected"
+						Body
+							Stmt 119:4 scheme
+								Name WORD "Oidc"
+								Body
+									Stmt 119:18 scopes
+										List 119:25
+											Item STRING "\"library.staff\""
+					Stmt 121:3 use
+						Name WORD "Idempotency"
+					Stmt 122:3 request
+						Name WORD "CreateLoan"
+					Stmt 123:3 response
+						Name WORD "CreatedLoan"
+					Stmt 124:3 response
+						Name WORD "BookUnavailable"
+					Stmt 125:3 response
+						Name WORD "LoanLimitReached"
+					Stmt 126:3 response
+						Name WORD "MemberNotFound"
+					Stmt 127:3 response
+						Name WORD "BookNotFound"
+			Stmt 130:2 get
+				Name WORD "StreamLoans"
+				Body
+					Stmt 131:3 action
+						Name WORD "stream"
+					Stmt 132:3 access
+						Name WORD "protected"
+						Body
+							Stmt 133:4 scheme
+								Name WORD "Oidc"
+								Body
+									Stmt 133:18 scopes
+										List 133:25
+											Item STRING "\"library.staff\""
+					Stmt 135:3 request
+						Name WORD "StreamLoans"
+					Stmt 136:3 response
+						Name WORD "LoanStream"
+	Stmt 140:1 resource
+		Name WORD "LoanItem"
+		Body
+			Stmt 141:2 path
+				Name WORD "/loans/:id"
+				Body
+					Stmt 142:3 id
+						Colon 142:5
+						Type 142:7 integer required
+						Body
+							Stmt 143:4 minimum
+								Name NUMBER "1"
+							Stmt 144:4 example
+								Name NUMBER "1001"
+			Stmt 147:2 access
+				Name WORD "protected"
+				Body
+					Stmt 148:3 scheme
+						Name WORD "Oidc"
+						Body
+							Stmt 148:17 scopes
+								List 148:24
+									Item STRING "\"library.read\""
+			Stmt 150:2 response
+				Name WORD "LoanNotFound"
+			Stmt 152:2 get
+				Name WORD "GetLoan"
+				Body
+					Stmt 152:16 response
+						Name WORD "GotLoan"
+			Stmt 154:2 post
+				Name WORD "ReturnLoan"
+				Body
+					Stmt 155:3 action
+						Name WORD "return"
+					Stmt 156:3 access
+						Name WORD "protected"
+						Body
+							Stmt 157:4 scheme
+								Name WORD "Oidc"
+								Body
+									Stmt 157:18 scopes
+										List 157:25
+											Item STRING "\"library.staff\""
+					Stmt 159:3 request
+						Name WORD "ReturnLoan"
+					Stmt 160:3 response
+						Name WORD "ReturnedLoan"
+					Stmt 161:3 response
+						Name WORD "LoanAlreadyReturned"
+	Stmt 165:1 object
+		Name WORD "LoanOverdue"
+		Body
+			Stmt 166:2 loan
+				Colon 166:6
+				Type 166:8 Loan required
+			Stmt 167:2 days_overdue
+				Colon 167:14
+				Type 167:16 integer required
+				Body
+					Stmt 168:3 minimum
+						Name NUMBER "1"
+					Stmt 169:3 example
+						Name NUMBER "3"
+	Stmt 174:1 union
+		Doc
+			Comment 173:1 "// One member per event type, tagged by the sibling `event` field."
+		Name WORD "LoanEventData"
+		Body
+			Stmt 175:2 loan.created
+				Colon 175:14
+				Type 175:16 Loan
+			Stmt 176:2 loan.returned
+				Colon 176:15
+				Type 176:17 Loan
+			Stmt 177:2 loan.overdue
+				Colon 177:14
+				Type 177:16 LoanOverdue
+	Stmt 181:1 webhook
+		Doc
+			Comment 180:1 "// Delivered to subscriber endpoints for every loan event."
+		Name WORD "LoanEventHook"
+		Body
+			Stmt 182:2 signature
+				Name STRING "\"hmac-sha256\""
+			Stmt 184:2 event
+				Colon 184:7
+				Type 184:9 string required
+				Body
+					Stmt 184:19 example
+						Name STRING "\"loan.created\""
+			Stmt 185:2 sent_at
+				Colon 185:9
+				Type 185:11 timestamp required
+				Body
+					Stmt 185:24 example
+						Name STRING "\"2026-11-30T14:00:00Z\""
+			Stmt 186:2 data
+				Colon 186:6
+				Type 186:8 LoanEventData required
+				Body
+					Stmt 186:25 hook
+						Name WORD "self.event"

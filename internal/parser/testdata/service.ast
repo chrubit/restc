@@ -1,0 +1,46 @@
+File service.rsl
+	Stmt 1:1 version
+		Name WORD "v1"
+	Stmt 4:1 service
+		Doc
+			Comment 3:1 "// A lending library: catalog, members and loans."
+		Name WORD "Library"
+		Body
+			Stmt 5:2 title
+				Name STRING "\"Library API\""
+			Stmt 6:2 base
+				Name WORD "/api/v1"
+			Stmt 8:2 use
+				Name WORD "AccessLog"
+			Stmt 9:2 use
+				Name WORD "RateLimit"
+				Body
+					Stmt 9:18 limit
+						Name NUMBER "300"
+	Stmt 13:1 resource
+		Doc
+			Comment 12:1 "// Liveness probe. Public, and exempt from rate limiting."
+		Name WORD "Health"
+		Body
+			Stmt 14:2 path
+				Name WORD "/health"
+			Stmt 15:2 access
+				Name WORD "public"
+			Stmt 16:2 skip
+				Name WORD "RateLimit"
+			Stmt 18:2 get
+				Name WORD "GetHealth"
+				Body
+					Stmt 18:18 response
+						Name WORD "Healthy"
+	Stmt 21:1 response
+		Name WORD "Healthy"
+		Body
+			Stmt 22:2 status
+				Name NUMBER "200"
+			Stmt 24:2 ok
+				Colon 24:4
+				Type 24:6 bool required
+				Body
+					Stmt 24:14 example
+						Name WORD "true"

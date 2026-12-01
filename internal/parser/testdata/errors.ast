@@ -1,0 +1,167 @@
+File errors.rsl
+	Stmt 1:1 version
+		Name WORD "v1"
+	Stmt 5:1 envelope
+		Doc
+			Comment 3:1 "// Wraps every error response. The shape is ours. Code, message and details"
+			Comment 4:1 "// come from the standard error model."
+		Name WORD "Failure"
+		Body
+			Stmt 6:2 status
+				Name WORD "4xx"
+			Stmt 7:2 status
+				Name WORD "5xx"
+			Stmt 9:2 ok
+				Colon 9:4
+				Type 9:6 bool required
+				Body
+					Stmt 9:14 value
+						Name WORD "false"
+			Stmt 10:2 code
+				Colon 10:6
+				Type 10:8 string required
+				Body
+					Stmt 10:18 value
+						Name WORD "self.error.code"
+			Stmt 11:2 message
+				Colon 11:9
+				Type 11:11 string required
+				Body
+					Stmt 11:21 value
+						Name WORD "self.error.message"
+			Stmt 12:2 details
+				Colon 12:9
+				Type 12:11 json
+				Body
+					Stmt 12:18 value
+						Name WORD "self.error.details"
+	Stmt 15:1 response
+		Name WORD "BookNotFound"
+		Body
+			Stmt 16:2 status
+				Name NUMBER "404"
+			Stmt 18:2 id
+				Colon 18:4
+				Type 18:6 integer required
+				Body
+					Stmt 18:17 example
+						Name NUMBER "42"
+	Stmt 21:1 response
+		Name WORD "MemberNotFound"
+		Body
+			Stmt 22:2 status
+				Name NUMBER "404"
+			Stmt 24:2 id
+				Colon 24:4
+				Type 24:6 integer required
+				Body
+					Stmt 24:17 example
+						Name NUMBER "7"
+	Stmt 27:1 response
+		Name WORD "LoanNotFound"
+		Body
+			Stmt 28:2 status
+				Name NUMBER "404"
+			Stmt 30:2 id
+				Colon 30:4
+				Type 30:6 integer required
+				Body
+					Stmt 30:17 example
+						Name NUMBER "1001"
+	Stmt 33:1 response
+		Name WORD "BookIsbnTaken"
+		Body
+			Stmt 34:2 status
+				Name NUMBER "409"
+			Stmt 36:2 isbn
+				Colon 36:6
+				Type 36:8 string required
+				Body
+					Stmt 36:18 example
+						Name STRING "\"9780441013593\""
+	Stmt 39:1 response
+		Name WORD "BookUnavailable"
+		Body
+			Stmt 40:2 status
+				Name NUMBER "409"
+			Stmt 41:2 code
+				Name WORD "book.unavailable"
+			Stmt 43:2 id
+				Colon 43:4
+				Type 43:6 integer required
+				Body
+					Stmt 43:17 example
+						Name NUMBER "42"
+			Stmt 44:2 availability
+				Colon 44:14
+				Type 44:16 BookStatus required
+				Body
+					Stmt 44:30 example
+						Name WORD "on-loan"
+	Stmt 47:1 response
+		Name WORD "BookHasActiveLoans"
+		Body
+			Stmt 48:2 status
+				Name NUMBER "409"
+			Stmt 50:2 id
+				Colon 50:4
+				Type 50:6 integer required
+				Body
+					Stmt 50:17 example
+						Name NUMBER "42"
+			Stmt 51:2 active_loans
+				Colon 51:14
+				Type 51:16 integer required
+				Body
+					Stmt 51:27 example
+						Name NUMBER "2"
+	Stmt 54:1 response
+		Name WORD "LoanLimitReached"
+		Body
+			Stmt 55:2 status
+				Name NUMBER "409"
+			Stmt 56:2 code
+				Name WORD "loan.limit_reached"
+			Stmt 58:2 member_id
+				Colon 58:11
+				Type 58:13 integer required
+				Body
+					Stmt 58:24 example
+						Name NUMBER "7"
+			Stmt 59:2 max_loans
+				Colon 59:11
+				Type 59:13 integer required
+				Body
+					Stmt 59:24 example
+						Name NUMBER "5"
+	Stmt 62:1 response
+		Name WORD "LoanAlreadyReturned"
+		Body
+			Stmt 63:2 status
+				Name NUMBER "409"
+			Stmt 65:2 id
+				Colon 65:4
+				Type 65:6 integer required
+				Body
+					Stmt 65:17 example
+						Name NUMBER "1001"
+	Stmt 68:1 response
+		Name WORD "IdempotencyKeyReused"
+		Body
+			Stmt 68:33 status
+				Name NUMBER "422"
+	Stmt 70:1 response
+		Name WORD "RequestInFlight"
+		Body
+			Stmt 70:28 status
+				Name NUMBER "409"
+	Stmt 72:1 response
+		Name WORD "Deleted"
+		Body
+			Stmt 72:20 status
+				Name NUMBER "204"
+	Stmt 74:1 response
+		Name WORD "CoverStored"
+		Body
+			Stmt 74:24 status
+				Name NUMBER "204"

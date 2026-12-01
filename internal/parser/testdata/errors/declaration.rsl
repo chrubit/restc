@@ -1,0 +1,9 @@
+version v1
+
+// The lexer reports the missing type, and the parser adds nothing.
+x: // ERROR "missing type after \":\""
+
+// The body after a declaration without a type is still parsed.
+y: { // ERROR "missing type after \":\""
+	z: integer!
+}

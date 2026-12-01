@@ -1,0 +1,19 @@
+version v1
+
+// Two words after the name leave something where a newline must be. Only the
+// first stray word is reported, and the rest of the line is skipped.
+object Loan extra words // ERROR "unexpected \"extra\", expected a newline or \"}\" after the statement"
+
+// A declaration is complete after its type.
+id: integer! string // ERROR "unexpected \"string\", expected a newline"
+
+// Something after the closing brace of a body.
+object Other {
+} trailing // ERROR "unexpected \"trailing\", expected a newline"
+
+// Skipping the stray word stops at the "}" on the same line, so the body
+// still closes.
+object Inline { id: integer! stray } // ERROR "unexpected \"stray\", expected a newline"
+
+// Both of these are fine, and nothing is reported for them.
+object Last { a b }
