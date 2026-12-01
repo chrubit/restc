@@ -62,6 +62,19 @@ func TestAddLineIgnoresBadOffsets(t *testing.T) {
 	}
 }
 
+func TestFileName(t *testing.T) {
+	if got := NewFileSet().AddFile("a.rsl", 0).Name(); got != "a.rsl" {
+		t.Errorf("Name() = %q, want %q", got, "a.rsl")
+	}
+}
+
+// A valid Pos in a set with no files belongs to none of them.
+func TestFileSetWithoutFiles(t *testing.T) {
+	if got := NewFileSet().File(1); got != nil {
+		t.Errorf("File(1) = %v, want nil", got)
+	}
+}
+
 func TestNoPos(t *testing.T) {
 	fset := NewFileSet()
 	file := fset.AddFile("a.rsl", 1)
@@ -159,6 +172,7 @@ func TestPosPanicsOutsideFile(t *testing.T) {
 		{"offset past the end", func() { file.Pos(3) }},
 		{"Pos before the file", func() { file.Offset(NoPos) }},
 		{"Pos after the file", func() { file.Offset(file.Pos(2) + 1) }},
+		{"negative file size", func() { NewFileSet().AddFile("b.rsl", -1) }},
 	}
 	for _, tt := range tests {
 		func() {
