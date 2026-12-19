@@ -31,6 +31,13 @@ const (
 	COLON  // :
 	COMMA  // ,
 	BANG   // !
+	LANGLE // <
+	RANGLE // >
+)
+
+const (
+	firstPunctuation = LBRACE
+	lastPunctuation  = RANGLE
 )
 
 var kindNames = [...]string{
@@ -51,6 +58,8 @@ var kindNames = [...]string{
 	COLON:   "COLON",
 	COMMA:   "COMMA",
 	BANG:    "BANG",
+	LANGLE:  "LANGLE",
+	RANGLE:  "RANGLE",
 }
 
 var punctuationSymbols = [...]string{
@@ -63,13 +72,15 @@ var punctuationSymbols = [...]string{
 	COLON:  ":",
 	COMMA:  ",",
 	BANG:   "!",
+	LANGLE: "<",
+	RANGLE: ">",
 }
 
 var punctuationKindsBySymbol = indexPunctuationKinds()
 
 func indexPunctuationKinds() map[byte]Kind {
 	kinds := make(map[byte]Kind)
-	for kind := LBRACE; kind <= BANG; kind++ {
+	for kind := firstPunctuation; kind <= lastPunctuation; kind++ {
 		kinds[punctuationSymbols[kind][0]] = kind
 	}
 	return kinds
@@ -98,7 +109,7 @@ func (kind Kind) Symbol() string {
 }
 
 func (kind Kind) IsPunctuation() bool {
-	return kind >= LBRACE && kind <= BANG
+	return kind >= firstPunctuation && kind <= lastPunctuation
 }
 
 func (kind Kind) IsNumber() bool {
