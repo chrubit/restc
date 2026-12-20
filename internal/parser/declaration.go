@@ -1,0 +1,83 @@
+package parser
+
+import (
+	"chrubit.com/restc/internal/ast"
+	"chrubit.com/restc/internal/token"
+)
+
+const (
+	serviceKeyword  = "service"
+	securityKeyword = "security"
+	resourceKeyword = "resource"
+	enumKeyword     = "enum"
+)
+
+var messageKinds = map[string]ast.MessageKind{
+	"message":    ast.MESSAGE,
+	"union":      ast.UNION,
+	"middleware": ast.MIDDLEWARE,
+	"validation": ast.VALIDATION,
+}
+
+func (p *parser) parseFile() *ast.File {
+	file := &ast.File{}
+	for !p.at(token.EOF) {
+		file.Declarations = append(file.Declarations, p.parseDeclaration())
+	}
+	return file
+}
+
+func (p *parser) parseDeclaration() ast.Declaration {
+	keyword := p.expect(token.IDENT)
+
+	if kind, isMessage := messageKinds[keyword.Text]; isMessage {
+		return p.parseMessage(keyword, kind)
+	}
+
+	switch keyword.Text {
+	case serviceKeyword:
+		return p.parseService(keyword)
+	case securityKeyword:
+		return p.parseSecurity(keyword)
+	case resourceKeyword:
+		return p.parseResource(keyword)
+	case enumKeyword:
+		return p.parseEnum(keyword)
+	default:
+		p.fail(keyword.Pos, "unknown declaration %q", keyword.Text)
+		return nil // unreachable: fail panics
+	}
+}
+
+func (p *parser) parseService(keyword token.Token) *ast.Service {
+	name := p.expect(token.IDENT)
+	service := &ast.Service{Pos: keyword.Pos, Name: name.Text}
+	p.parseBlock(&service.Block, nil)
+	return service
+}
+
+func (p *parser) parseSecurity(keyword token.Token) *ast.Security {
+	name := p.expect(token.IDENT)
+	properties := p.parseProperties()
+	return &ast.Security{Pos: keyword.Pos, Name: name.Text, Properties: properties}
+}
+
+func (p *parser) parseMessage(keyword token.Token, kind ast.MessageKind) *ast.Message {
+	name := p.expect(token.IDENT)
+	fields := p.parseFields()
+	return &ast.Message{Pos: keyword.Pos, Kind: kind, Name: name.Text, Fields: fields}
+}
+
+func (p *parser) parseEnum(keyword token.Token) *ast.Enum {
+	name := p.expect(token.IDENT)
+
+	p.expect(token.LBRACE)
+	var members []ast.EnumMember
+	for !p.at(token.RBRACE) {
+		member := p.expect(token.IDENT)
+		members = append(members, ast.EnumMember{Pos: member.Pos, Name: member.Text})
+	}
+	p.expect(token.RBRACE)
+
+	return &ast.Enum{Pos: keyword.Pos, Name: name.Text, Members: members}
+}
