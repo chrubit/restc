@@ -44,14 +44,14 @@ func (p *parser) parseEndpoint() ast.Endpoint {
 	name := p.expect(token.IDENT)
 
 	p.expect(token.LPAREN)
-	request := p.parseTypeRef()
+	request := p.parseOptionalTypeRef()
 	p.expect(token.RPAREN)
 
 	p.expectWord(returnsKeyword)
 
 	p.expect(token.LPAREN)
 	isStream := p.acceptStreamModifier()
-	response := p.parseTypeRef()
+	response := p.parseOptionalTypeRef()
 	p.expect(token.RPAREN)
 
 	endpoint := ast.Endpoint{
@@ -68,6 +68,16 @@ func (p *parser) parseEndpoint() ast.Endpoint {
 		p.parseBlock(&endpoint.Block, nil)
 	}
 	return endpoint
+}
+
+// parseOptionalTypeRef parses a type, or returns nil when the parentheses
+// are empty. Empty parentheses mean "nothing", so no keyword is needed.
+func (p *parser) parseOptionalTypeRef() *ast.TypeRef {
+	if p.at(token.RPAREN) {
+		return nil
+	}
+	typeRef := p.parseTypeRef()
+	return &typeRef
 }
 
 // acceptActionModifier consumes "action" when a name follows it, so an

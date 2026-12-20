@@ -9,8 +9,8 @@
 //	enum         = "enum" IDENT "{" { IDENT } "}"
 //
 //	resource     = "resource" IDENT "{" { member | endpoint } "}"
-//	endpoint     = METHOD [ "action" ] IDENT "(" typeRef ")" "returns"
-//	               "(" [ "stream" ] typeRef ")" [ block ]
+//	endpoint     = METHOD [ "action" ] IDENT "(" [ typeRef ] ")" "returns"
+//	               "(" [ [ "stream" ] typeRef ] ")" [ block ]
 //
 //	block        = "{" { member } "}"
 //	member       = property | use | yields
@@ -26,7 +26,8 @@
 //	value        = STRING | INT | FLOAT | BOOL | IDENT | list
 //	list         = "[" [ value { "," value } [ "," ] ] "]"
 //
-// The action modifier is only allowed after get, post and query.
+// Empty parentheses mean "nothing": () takes no request and returns () has no
+// response body. The action modifier is only allowed after get, post and query.
 //
 // Services, resources and endpoints share the same members, so use and yields
 // can appear at any of the three levels, in any order. A word followed by ":"

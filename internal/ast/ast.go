@@ -115,9 +115,9 @@ type Endpoint struct {
 	Method   string // get, post, put, query, patch or delete
 	Action   bool   // declared with the action modifier: a custom verb such as :archive
 	Name     string
-	Request  TypeRef
-	Response TypeRef
-	Stream   bool // response was declared with the stream modifier
+	Request  *TypeRef // nil when written as ()
+	Response *TypeRef // nil when written as returns ()
+	Stream   bool     // response was declared with the stream modifier
 	Block
 }
 
