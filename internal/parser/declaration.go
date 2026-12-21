@@ -51,7 +51,11 @@ func (p *parser) parseDeclaration() ast.Declaration {
 
 func (p *parser) parseService(keyword token.Token) *ast.Service {
 	name := p.expect(token.IDENT)
-	service := &ast.Service{Pos: keyword.Pos, Name: name.Text}
+	service := &ast.Service{
+		Pos:        keyword.Pos,
+		Documented: p.docAt(keyword.Pos),
+		Name:       name.Text,
+	}
 	p.parseBlock(&service.Block, nil)
 	return service
 }
@@ -59,13 +63,24 @@ func (p *parser) parseService(keyword token.Token) *ast.Service {
 func (p *parser) parseSecurity(keyword token.Token) *ast.Security {
 	name := p.expect(token.IDENT)
 	properties := p.parseProperties()
-	return &ast.Security{Pos: keyword.Pos, Name: name.Text, Properties: properties}
+	return &ast.Security{
+		Pos:        keyword.Pos,
+		Documented: p.docAt(keyword.Pos),
+		Name:       name.Text,
+		Properties: properties,
+	}
 }
 
 func (p *parser) parseMessage(keyword token.Token, kind ast.MessageKind) *ast.Message {
 	name := p.expect(token.IDENT)
 	fields := p.parseFields()
-	return &ast.Message{Pos: keyword.Pos, Kind: kind, Name: name.Text, Fields: fields}
+	return &ast.Message{
+		Pos:        keyword.Pos,
+		Documented: p.docAt(keyword.Pos),
+		Kind:       kind,
+		Name:       name.Text,
+		Fields:     fields,
+	}
 }
 
 func (p *parser) parseEnum(keyword token.Token) *ast.Enum {
@@ -75,9 +90,18 @@ func (p *parser) parseEnum(keyword token.Token) *ast.Enum {
 	var members []ast.EnumMember
 	for !p.at(token.RBRACE) {
 		member := p.expect(token.IDENT)
-		members = append(members, ast.EnumMember{Pos: member.Pos, Name: member.Text})
+		members = append(members, ast.EnumMember{
+			Pos:        member.Pos,
+			Documented: p.docAt(member.Pos),
+			Name:       member.Text,
+		})
 	}
 	p.expect(token.RBRACE)
 
-	return &ast.Enum{Pos: keyword.Pos, Name: name.Text, Members: members}
+	return &ast.Enum{
+		Pos:        keyword.Pos,
+		Documented: p.docAt(keyword.Pos),
+		Name:       name.Text,
+		Members:    members,
+	}
 }

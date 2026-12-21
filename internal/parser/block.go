@@ -46,12 +46,22 @@ func (p *parser) parseUse() ast.Use {
 	if p.at(token.LBRACE) {
 		properties = p.parseProperties()
 	}
-	return ast.Use{Pos: keyword.Pos, Name: name.Text, Properties: properties}
+	return ast.Use{
+		Pos:        keyword.Pos,
+		Documented: p.docAt(keyword.Pos),
+		Name:       name.Text,
+		Properties: properties,
+	}
 }
 
 func (p *parser) parseYield() ast.Yield {
 	keyword := p.next()
 	status := p.expect(token.INT)
 	properties := p.parseProperties()
-	return ast.Yield{Pos: keyword.Pos, Status: status.Text, Properties: properties}
+	return ast.Yield{
+		Pos:        keyword.Pos,
+		Documented: p.docAt(keyword.Pos),
+		Status:     status.Text,
+		Properties: properties,
+	}
 }

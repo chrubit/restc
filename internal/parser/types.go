@@ -29,6 +29,7 @@ func (p *parser) parseField() ast.Field {
 
 	return ast.Field{
 		Pos:        fieldType.Pos,
+		Documented: p.docAt(fieldType.Pos),
 		Type:       fieldType,
 		Name:       name.Text,
 		Required:   required,

@@ -21,7 +21,11 @@ var actionMethods = []string{"get", "post", "query"}
 
 func (p *parser) parseResource(keyword token.Token) *ast.Resource {
 	name := p.expect(token.IDENT)
-	resource := &ast.Resource{Pos: keyword.Pos, Name: name.Text}
+	resource := &ast.Resource{
+		Pos:        keyword.Pos,
+		Documented: p.docAt(keyword.Pos),
+		Name:       name.Text,
+	}
 
 	p.parseBlock(&resource.Block, func() {
 		resource.Endpoints = append(resource.Endpoints, p.parseEndpoint())
@@ -55,13 +59,14 @@ func (p *parser) parseEndpoint() ast.Endpoint {
 	p.expect(token.RPAREN)
 
 	endpoint := ast.Endpoint{
-		Pos:      method.Pos,
-		Method:   method.Text,
-		Action:   isAction,
-		Name:     name.Text,
-		Request:  request,
-		Response: response,
-		Stream:   isStream,
+		Pos:        method.Pos,
+		Documented: p.docAt(method.Pos),
+		Method:     method.Text,
+		Action:     isAction,
+		Name:       name.Text,
+		Request:    request,
+		Response:   response,
+		Stream:     isStream,
 	}
 
 	if p.at(token.LBRACE) {

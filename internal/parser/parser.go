@@ -33,6 +33,11 @@
 // can appear at any of the three levels, in any order. A word followed by ":"
 // is always a property, even if it is spelled like a keyword. All other
 // keywords are matched by text, only where the grammar expects them.
+//
+// Comments are not part of the grammar, with one exception: comment lines
+// directly above an item, with no blank line between, become its doc comment
+// (see docs.go). Any item that starts a line can have one. Comments after
+// code and comments followed by a blank line are dropped.
 package parser
 
 import (
@@ -43,13 +48,18 @@ import (
 type parser struct {
 	fileSet *token.FileSet
 	tokens  []token.Token
+	docs    docComments
 	index   int
 }
 
 // Parse builds the AST for one file. The tokens must come from lexer.Tokenize,
 // so they end with EOF. Parsing stops at the first error.
 func Parse(fileSet *token.FileSet, tokens []token.Token) (file *ast.File, err error) {
-	p := &parser{fileSet: fileSet, tokens: withoutComments(tokens)}
+	p := &parser{
+		fileSet: fileSet,
+		tokens:  withoutComments(tokens),
+		docs:    collectDocs(fileSet, tokens),
+	}
 
 	defer func() {
 		if recovered := recover(); recovered != nil {

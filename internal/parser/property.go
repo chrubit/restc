@@ -20,7 +20,12 @@ func (p *parser) parseProperty() ast.Property {
 	key := p.expect(token.IDENT)
 	p.expect(token.COLON)
 	value := p.parseValue()
-	return ast.Property{Pos: key.Pos, Key: key.Text, Value: value}
+	return ast.Property{
+		Pos:        key.Pos,
+		Documented: p.docAt(key.Pos),
+		Key:        key.Text,
+		Value:      value,
+	}
 }
 
 func (p *parser) parseValue() ast.Value {

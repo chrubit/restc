@@ -23,7 +23,8 @@ var (
 // short, except for named kinds such as MESSAGE, whose zero value is a real
 // choice. Types with a String method print on a single line, except map
 // types, which expand so their key and value are visible. Embedded structs
-// print as if their fields were declared directly.
+// print as if their fields were declared directly. A doc comment on a
+// one-line value, such as a property, prints on its own line below it.
 func Print(output io.Writer, fileSet *token.FileSet, node any) {
 	printer := &printer{output: output, fileSet: fileSet}
 	printer.printEntry("", reflect.ValueOf(node), 0)
@@ -45,6 +46,7 @@ func (p *printer) printEntry(prefix string, value reflect.Value, depth int) {
 
 	if text, isInline := p.inlineText(value); isInline {
 		p.writeLine(depth, joinWords(prefix, text))
+		p.printInlineDoc(value, depth+1)
 		return
 	}
 
@@ -75,6 +77,21 @@ func (p *printer) printFields(structValue reflect.Value, depth int) {
 		}
 		p.printEntry(fieldType.Name+":", field, depth)
 	}
+}
+
+// printInlineDoc prints the doc comment of a value that was squeezed into one
+// line, such as a property, which would otherwise lose it. Structs that print
+// as a block show their Doc through their embedded Documented instead.
+func (p *printer) printInlineDoc(value reflect.Value, depth int) {
+	if value.Kind() != reflect.Struct {
+		return
+	}
+
+	documented := value.FieldByName("Documented")
+	if !documented.IsValid() || documented.IsZero() {
+		return
+	}
+	p.printEntry("Doc:", documented.FieldByName("Doc"), depth)
 }
 
 // isOmitted reports whether a field is a zero value that would only add noise.

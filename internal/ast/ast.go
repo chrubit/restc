@@ -14,6 +14,12 @@ type Declaration interface {
 	declaration()
 }
 
+// Documented is embedded by every node that can carry a doc comment: the
+// comment lines directly above the item, with no blank line in between.
+type Documented struct {
+	Doc string // empty when the item has no doc comment
+}
+
 // Block holds the members shared by services, resources and endpoints, so
 // middleware and error responses can be declared at any of the three levels.
 type Block struct {
@@ -25,6 +31,7 @@ type Block struct {
 type Service struct {
 	Pos  token.Pos
 	Name string
+	Documented
 	Block
 }
 
@@ -32,6 +39,7 @@ type Security struct {
 	Pos        token.Pos
 	Name       string
 	Properties []Property
+	Documented
 }
 
 type Resource struct {
@@ -39,6 +47,7 @@ type Resource struct {
 	Name string
 	Block
 	Endpoints []Endpoint
+	Documented
 }
 
 // Message covers every declaration whose body is a list of fields.
@@ -47,12 +56,14 @@ type Message struct {
 	Kind   MessageKind
 	Name   string
 	Fields []Field
+	Documented
 }
 
 type Enum struct {
 	Pos     token.Pos
 	Name    string
 	Members []EnumMember
+	Documented
 }
 
 func (*Service) declaration()  {}
@@ -93,6 +104,7 @@ func (kind MessageKind) MarshalText() ([]byte, error) {
 type EnumMember struct {
 	Pos  token.Pos
 	Name string
+	Documented
 }
 
 // Use attaches a middleware: use RateLimit { rpm: 200 }.
@@ -100,6 +112,7 @@ type Use struct {
 	Pos        token.Pos
 	Name       string
 	Properties []Property
+	Documented
 }
 
 // Yield declares an error response: yields 404 { message: "..." }.
@@ -107,6 +120,7 @@ type Yield struct {
 	Pos        token.Pos
 	Status     string // raw status text, e.g. "404"
 	Properties []Property
+	Documented
 }
 
 // Endpoint is one HTTP operation inside a resource.
@@ -118,6 +132,7 @@ type Endpoint struct {
 	Request  *TypeRef // nil when written as ()
 	Response *TypeRef // nil when written as returns ()
 	Stream   bool     // response was declared with the stream modifier
+	Documented
 	Block
 }
 
@@ -127,6 +142,7 @@ type Field struct {
 	Name       string
 	Required   bool // declared with a trailing !
 	Properties []Property
+	Documented
 }
 
 // TypeRef names a type: Book, Book[], map<string, Book> or map<string, Book[]>[].
@@ -147,6 +163,7 @@ type Property struct {
 	Pos   token.Pos
 	Key   string
 	Value Value
+	Documented
 }
 
 // Value is the right-hand side of a property. A scalar keeps the lexer's
