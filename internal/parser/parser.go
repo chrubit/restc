@@ -2,11 +2,12 @@
 //
 // Grammar:
 //
-//	file         = { service | security | resource | message | enum }
+//	file         = { service | security | resource | message | enum | error }
 //	service      = "service" IDENT block
 //	security     = "security" IDENT properties
 //	message      = ( "message" | "union" | "middleware" | "validation" ) IDENT fields
 //	enum         = "enum" IDENT "{" { IDENT } "}"
+//	error        = "error" IDENT properties
 //
 //	resource     = "resource" IDENT "{" { member | endpoint } "}"
 //	endpoint     = METHOD [ "action" ] IDENT "(" [ typeRef ] ")" "returns"
@@ -15,7 +16,7 @@
 //	block        = "{" { member } "}"
 //	member       = property | use | yields
 //	use          = "use" IDENT [ properties ]
-//	yields       = "yields" INT properties
+//	yields       = "yields" IDENT [ properties ]
 //
 //	fields       = "{" { field } "}"
 //	field        = typeRef IDENT [ "!" ] [ properties ]

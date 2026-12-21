@@ -10,6 +10,7 @@ const (
 	securityKeyword = "security"
 	resourceKeyword = "resource"
 	enumKeyword     = "enum"
+	errorKeyword    = "error"
 )
 
 var messageKinds = map[string]ast.MessageKind{
@@ -43,6 +44,8 @@ func (p *parser) parseDeclaration() ast.Declaration {
 		return p.parseResource(keyword)
 	case enumKeyword:
 		return p.parseEnum(keyword)
+	case errorKeyword:
+		return p.parseError(keyword)
 	default:
 		p.fail(keyword.Pos, "unknown declaration %q", keyword.Text)
 		return nil // unreachable: fail panics
@@ -103,5 +106,22 @@ func (p *parser) parseEnum(keyword token.Token) *ast.Enum {
 		Documented: p.docAt(keyword.Pos),
 		Name:       name.Text,
 		Members:    members,
+	}
+}
+
+// parseError parses error ErrName { status: 404 ... }. An error is always
+// named, so a number where the name belongs gets a message that says so.
+func (p *parser) parseError(keyword token.Token) *ast.Error {
+	if p.at(token.INT) {
+		p.fail(p.peek().Pos, "%s needs a name, such as %s ErrNotFound { status: 404 }",
+			errorKeyword, errorKeyword)
+	}
+	name := p.expect(token.IDENT)
+	properties := p.parseProperties()
+	return &ast.Error{
+		Pos:        keyword.Pos,
+		Documented: p.docAt(keyword.Pos),
+		Name:       name.Text,
+		Properties: properties,
 	}
 }

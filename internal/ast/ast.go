@@ -9,7 +9,7 @@ type File struct {
 }
 
 // Declaration is a top-level item:
-// *Service, *Security, *Resource, *Message or *Enum.
+// *Service, *Security, *Resource, *Message, *Enum or *Error.
 type Declaration interface {
 	declaration()
 }
@@ -66,11 +66,22 @@ type Enum struct {
 	Documented
 }
 
+// Error is a named, reusable failure that blocks can yield:
+//
+//	error ErrUserNotFound { status: 404 }.
+type Error struct {
+	Pos        token.Pos
+	Name       string
+	Properties []Property
+	Documented
+}
+
 func (*Service) declaration()  {}
 func (*Security) declaration() {}
 func (*Resource) declaration() {}
 func (*Message) declaration()  {}
 func (*Enum) declaration()     {}
+func (*Error) declaration()    {}
 
 // MessageKind tells which keyword introduced a Message.
 type MessageKind int
@@ -115,10 +126,12 @@ type Use struct {
 	Documented
 }
 
-// Yield declares an error response: yields 404 { message: "..." }.
+// Yield declares an error a block can return:
+//
+//	yields ErrNotFound { message: "..." }.
 type Yield struct {
 	Pos        token.Pos
-	Status     string // raw status text, e.g. "404"
+	Name       string
 	Properties []Property
 	Documented
 }
