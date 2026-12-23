@@ -14,6 +14,7 @@ const (
 	newline       = '\n'
 	endOfInput    = 0 // returned by currentByte() past the end
 	commentMarker = "//"
+	dotMarker     = "."
 	trueWord      = "true"
 	falseWord     = "false"
 	asciiLimit    = 0x80
@@ -25,6 +26,7 @@ const (
 	invalidUTF8Message         = "string literal is not valid UTF-8"
 	nonASCIIMessage            = "non-ASCII character outside of a string literal"
 	escapeOutsideStringMessage = "escape character outside of a string literal"
+	misplacedDotMessage        = "a dot must have a name character on both sides"
 )
 
 // Lexer scans one source file. Create a new one per file.
@@ -138,7 +140,12 @@ func (l *Lexer) scanWord(start token.Pos) token.Token {
 	if message := invalidWordMessage(word); message != "" {
 		return illegalToken(start, word, message)
 	}
-	return token.Token{Kind: classifyWord(word), Text: word, Pos: start}
+
+	kind := classifyWord(word)
+	if kind == token.IDENT && hasMisplacedDot(word) {
+		return illegalToken(start, word, misplacedDotMessage)
+	}
+	return token.Token{Kind: kind, Text: word, Pos: start}
 }
 
 // invalidWordMessage explains why a bare word is not allowed, or returns ""
@@ -185,6 +192,14 @@ func isFloat(word string) bool {
 // isBool matches the reserved words true and false (case-sensitive).
 func isBool(word string) bool {
 	return word == trueWord || word == falseWord
+}
+
+// hasMisplacedDot reports a dot that does not sit between two characters of a
+// name. A dot joins two names, as in Users.Archive, so it needs one on each side.
+func hasMisplacedDot(word string) bool {
+	return strings.HasPrefix(word, dotMarker) ||
+		strings.HasSuffix(word, dotMarker) ||
+		strings.Contains(word, dotMarker+dotMarker)
 }
 
 func withoutSign(number string) string {
