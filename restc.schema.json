@@ -1,0 +1,52 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "restc project file",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["version", "builds"],
+	"properties": {
+		"version": { "const": 1 },
+		"builds": {
+			"type": "array",
+			"minItems": 1,
+			"items": { "$ref": "#/$defs/build" }
+		}
+	},
+	"$defs": {
+		"build": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["role", "dir", "out", "plugins"],
+			"properties": {
+				"name": {
+					"type": "string",
+					"pattern": "^[a-z0-9][a-z0-9_-]*$",
+					"not": { "enum": ["client", "server"] }
+				},
+				"role": { "enum": ["client", "server"] },
+				"dir": { "type": "string", "minLength": 1 },
+				"out": { "type": "string", "minLength": 1 },
+				"plugins": {
+					"type": "array",
+					"minItems": 1,
+					"items": { "$ref": "#/$defs/plugin" }
+				}
+			},
+			"if": { "properties": { "role": { "const": "server" } } },
+			"then": { "properties": { "plugins": { "maxItems": 1 } } }
+		},
+		"plugin": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id"],
+			"properties": {
+				"id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+				"options": {
+					"type": "object",
+					"propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+					"additionalProperties": { "type": ["string", "boolean"] }
+				}
+			}
+		}
+	}
+}
