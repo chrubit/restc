@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strconv"
 
-	"chrubit.com/restc/model"
-	"chrubit.com/restc/plugin"
+	"github.com/chrubit/restc/model"
+	"github.com/chrubit/restc/plugin"
 )
 
 // optionNamePattern is the shape of an option name.

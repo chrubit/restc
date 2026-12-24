@@ -8,12 +8,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/checker"
-	"chrubit.com/restc/internal/lexer"
-	"chrubit.com/restc/internal/parser"
-	"chrubit.com/restc/internal/token"
-	"chrubit.com/restc/model"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/checker"
+	"github.com/chrubit/restc/internal/lexer"
+	"github.com/chrubit/restc/internal/parser"
+	"github.com/chrubit/restc/internal/token"
+	"github.com/chrubit/restc/model"
 )
 
 // sourceExtension ends the name of every schema file.

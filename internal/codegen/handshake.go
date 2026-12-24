@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"time"
 
-	"chrubit.com/restc/plugin"
+	"github.com/chrubit/restc/plugin"
 )
 
 // handshakeCommand asks a plugin for its manifest.

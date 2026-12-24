@@ -6,8 +6,8 @@ import (
 	"context"
 	"io"
 
-	"chrubit.com/restc/model"
-	"chrubit.com/restc/plugin"
+	"github.com/chrubit/restc/model"
+	"github.com/chrubit/restc/plugin"
 )
 
 // CompilerVersion is the version of restc, sent to plugins. Releases set it with -ldflags.

@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode"
 
-	"chrubit.com/restc/internal/ast"
+	"github.com/chrubit/restc/internal/ast"
 )
 
 // Limits and fixed values of block properties.

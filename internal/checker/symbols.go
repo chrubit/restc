@@ -5,8 +5,8 @@ import (
 	"strings"
 	"unicode"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // symbolKind says what a name was declared as.

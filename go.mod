@@ -1,4 +1,4 @@
-module chrubit.com/restc
+module github.com/chrubit/restc
 
 go 1.27.3
 

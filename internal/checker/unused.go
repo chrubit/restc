@@ -3,7 +3,7 @@ package checker
 import (
 	"slices"
 
-	"chrubit.com/restc/internal/ast"
+	"github.com/chrubit/restc/internal/ast"
 )
 
 // checkUnusedDeclarations warns about declarations nothing refers to. It does nothing when

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"io"
 
-	"chrubit.com/restc/internal/checker"
-	"chrubit.com/restc/internal/parser"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/checker"
+	"github.com/chrubit/restc/internal/parser"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // checkName is the name of the check command.

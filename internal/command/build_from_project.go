@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"chrubit.com/restc/internal/project"
+	"github.com/chrubit/restc/internal/project"
 )
 
 // specsFromProject returns the builds of the file, all of them or the selected ones, in the

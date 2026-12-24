@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"strings"
 
-	"chrubit.com/restc/plugin"
+	"github.com/chrubit/restc/plugin"
 )
 
 // temporaryPrefix starts the name of the files restc writes before renaming them into place.

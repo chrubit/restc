@@ -1,6 +1,6 @@
 package checker
 
-import "chrubit.com/restc/internal/ast"
+import "github.com/chrubit/restc/internal/ast"
 
 // codeOwner is the error that holds a code, and where it got it.
 type codeOwner struct {

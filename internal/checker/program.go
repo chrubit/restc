@@ -3,7 +3,7 @@ package checker
 import (
 	"slices"
 
-	"chrubit.com/restc/internal/ast"
+	"github.com/chrubit/restc/internal/ast"
 )
 
 // program is every declaration of every file, grouped by kind, in source order.

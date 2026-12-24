@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // namedPosition is a name and where it is written, for rules about repeats.

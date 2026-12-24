@@ -3,8 +3,8 @@ package checker
 import (
 	"slices"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // firstProperties keeps the first use of each key, since repeats are reported on their own.

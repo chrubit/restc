@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"slices"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
-	"chrubit.com/restc/internal/validation"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
+	"github.com/chrubit/restc/internal/validation"
 )
 
 // CheckReferences follows every name and stores what it points to. Run it before the checks

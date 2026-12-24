@@ -42,8 +42,8 @@
 package parser
 
 import (
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 type parser struct {

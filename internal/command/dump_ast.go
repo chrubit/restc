@@ -6,8 +6,8 @@ import (
 	"io"
 	"strings"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // The kinds that name the node types in the JSON tree. A Message takes its keyword instead.

@@ -3,7 +3,7 @@ package parser
 import (
 	"fmt"
 
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // peek returns the current token without consuming it.

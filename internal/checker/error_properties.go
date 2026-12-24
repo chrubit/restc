@@ -3,7 +3,7 @@ package checker
 import (
 	"strconv"
 
-	"chrubit.com/restc/internal/ast"
+	"github.com/chrubit/restc/internal/ast"
 )
 
 // An error status must be a client or server error.

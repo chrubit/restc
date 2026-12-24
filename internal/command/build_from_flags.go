@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"chrubit.com/restc/internal/project"
+	"github.com/chrubit/restc/internal/project"
 )
 
 // pluginIDSeparator ends the plugin id in front of a --plugin-opt value.

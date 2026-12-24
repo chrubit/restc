@@ -3,8 +3,8 @@ package parser
 import (
 	"strings"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // docComments maps the position of an item's first token to the doc comment

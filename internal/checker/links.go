@@ -1,8 +1,8 @@
 package checker
 
 import (
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // typeKind is the shape of a type. The values are written to the model as they are.

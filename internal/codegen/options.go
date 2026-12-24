@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"chrubit.com/restc/plugin"
+	"github.com/chrubit/restc/plugin"
 )
 
 // The values of a bool option.

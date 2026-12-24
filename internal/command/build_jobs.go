@@ -1,6 +1,6 @@
 package command
 
-import "chrubit.com/restc/internal/codegen"
+import "github.com/chrubit/restc/internal/codegen"
 
 // jobsFromSpecs turns validated builds into jobs that still lack their schemas.
 func jobsFromSpecs(specs []buildSpec) []codegen.Job {

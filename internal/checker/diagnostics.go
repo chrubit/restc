@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // warningLabel sets warnings apart from errors in printed output.

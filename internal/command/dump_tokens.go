@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // positionView is a resolved position in JSON output.

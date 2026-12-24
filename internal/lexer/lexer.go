@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/token"
 )
 
 const (

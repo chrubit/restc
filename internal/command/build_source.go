@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"chrubit.com/restc/internal/project"
+	"github.com/chrubit/restc/internal/project"
 )
 
 // chooseBuildSpecs takes the builds from restc.yaml when there is one, and from the command

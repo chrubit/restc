@@ -3,8 +3,8 @@ package checker
 import (
 	"fmt"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/validation"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/validation"
 )
 
 // checkDefault records the default when the field can have one and the value fits.

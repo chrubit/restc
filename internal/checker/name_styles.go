@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // The accepted spellings of names. PascalCase also forbids two capitals in a row, so

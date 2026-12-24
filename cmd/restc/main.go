@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"chrubit.com/restc/internal/command"
+	"github.com/chrubit/restc/internal/command"
 )
 
 // main exits with the status of the command line.

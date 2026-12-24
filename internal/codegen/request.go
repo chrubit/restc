@@ -1,8 +1,8 @@
 package codegen
 
 import (
-	"chrubit.com/restc/model"
-	"chrubit.com/restc/plugin"
+	"github.com/chrubit/restc/model"
+	"github.com/chrubit/restc/plugin"
 )
 
 // invocation is one call of a plugin's generate command.

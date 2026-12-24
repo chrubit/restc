@@ -1,6 +1,6 @@
 package checker
 
-import "chrubit.com/restc/internal/ast"
+import "github.com/chrubit/restc/internal/ast"
 
 // checkMiddlewareParams checks every parameter declared by a middleware.
 func (c *Checker) checkMiddlewareParams() {

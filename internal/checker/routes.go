@@ -3,8 +3,8 @@ package checker
 import (
 	"strings"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // routeNode is one point in the tree of all paths. Each path element leads one node down.

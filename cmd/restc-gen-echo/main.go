@@ -11,8 +11,8 @@ import (
 	"slices"
 	"strings"
 
-	"chrubit.com/restc/model"
-	"chrubit.com/restc/plugin"
+	"github.com/chrubit/restc/model"
+	"github.com/chrubit/restc/plugin"
 )
 
 // pluginName is the id in the executable's name.

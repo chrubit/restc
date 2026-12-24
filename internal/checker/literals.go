@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // stringQuote delimits a string in the source.

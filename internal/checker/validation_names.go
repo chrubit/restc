@@ -3,7 +3,7 @@ package checker
 import (
 	"slices"
 
-	"chrubit.com/restc/internal/validation"
+	"github.com/chrubit/restc/internal/validation"
 )
 
 // checkerFieldKeys are the field settings that are not validations.

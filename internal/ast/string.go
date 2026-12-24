@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // String renders a type as it is written in the source: Book, Book[] or

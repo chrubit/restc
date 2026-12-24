@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"chrubit.com/restc/internal/codegen"
+	"github.com/chrubit/restc/internal/codegen"
 )
 
 // buildNamePattern is the shape of a build name.

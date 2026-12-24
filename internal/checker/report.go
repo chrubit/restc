@@ -3,7 +3,7 @@ package checker
 import (
 	"fmt"
 
-	"chrubit.com/restc/internal/token"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // report records a broken rule. The args fill the rule's detail template, in its order.

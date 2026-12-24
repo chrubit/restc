@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"chrubit.com/restc/internal/ast"
+	"github.com/chrubit/restc/internal/ast"
 )
 
 // The places a field can travel in, written as via. Body is the default.

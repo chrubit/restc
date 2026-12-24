@@ -1,8 +1,8 @@
 package checker
 
 import (
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/validation"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/validation"
 )
 
 // buildValidationRegistry adds the custom validations to the built-in ones.

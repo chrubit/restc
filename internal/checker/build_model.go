@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
-	"chrubit.com/restc/model"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
+	"github.com/chrubit/restc/model"
 )
 
 // verbWordSeparator joins the words of an action verb.

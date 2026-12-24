@@ -3,10 +3,10 @@ package command
 import (
 	"fmt"
 
-	"chrubit.com/restc/internal/checker"
-	"chrubit.com/restc/internal/codegen"
-	"chrubit.com/restc/model"
-	"chrubit.com/restc/plugin"
+	"github.com/chrubit/restc/internal/checker"
+	"github.com/chrubit/restc/internal/codegen"
+	"github.com/chrubit/restc/model"
+	"github.com/chrubit/restc/plugin"
 )
 
 // versionUsage is the help text of the version command.

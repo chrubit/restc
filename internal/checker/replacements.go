@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"chrubit.com/restc/internal/ast"
+	"github.com/chrubit/restc/internal/ast"
 )
 
 // replacementSeparator divides the resource from the endpoint in a replacement.

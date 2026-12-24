@@ -8,10 +8,10 @@ package checker
 import (
 	"context"
 
-	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/token"
-	"chrubit.com/restc/internal/validation"
-	"chrubit.com/restc/model"
+	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
+	"github.com/chrubit/restc/internal/validation"
+	"github.com/chrubit/restc/model"
 )
 
 // Checker checks one program at a time. It can be reused, but not by several goroutines.

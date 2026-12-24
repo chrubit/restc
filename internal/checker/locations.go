@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"chrubit.com/restc/internal/ast"
+	"github.com/chrubit/restc/internal/ast"
 )
 
 // responseVias are the locations a response message can use.

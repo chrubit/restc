@@ -3,7 +3,7 @@ package checker
 import (
 	"slices"
 
-	"chrubit.com/restc/internal/ast"
+	"github.com/chrubit/restc/internal/ast"
 )
 
 // effectiveSecurity is what applies to one endpoint once all levels are combined.

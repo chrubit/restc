@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	"chrubit.com/restc/internal/ast"
+	"github.com/chrubit/restc/internal/ast"
 )
 
 // CheckSecurity checks that the security settings fit together. It needs the results of

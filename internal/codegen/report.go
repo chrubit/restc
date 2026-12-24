@@ -5,7 +5,7 @@ import (
 	"io"
 	"path"
 
-	"chrubit.com/restc/plugin"
+	"github.com/chrubit/restc/plugin"
 )
 
 // printDiagnostics writes what a plugin has to say.

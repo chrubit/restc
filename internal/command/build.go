@@ -3,7 +3,7 @@ package command
 import (
 	"errors"
 
-	"chrubit.com/restc/internal/codegen"
+	"github.com/chrubit/restc/internal/codegen"
 )
 
 // buildName is the name of the build command.

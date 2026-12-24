@@ -1,7 +1,7 @@
 // Package ast defines the tree the parser produces.
 package ast
 
-import "chrubit.com/restc/internal/token"
+import "github.com/chrubit/restc/internal/token"
 
 // File holds the parsed contents of one source file.
 type File struct {

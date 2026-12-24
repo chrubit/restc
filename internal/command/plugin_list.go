@@ -5,7 +5,7 @@ import (
 	"io"
 	"text/tabwriter"
 
-	"chrubit.com/restc/internal/codegen"
+	"github.com/chrubit/restc/internal/codegen"
 )
 
 // pluginListName is the name of the list subcommand of plugin.

@@ -14,7 +14,7 @@
 // returned is deleted. Always return the complete set.
 package plugin
 
-import "chrubit.com/restc/model"
+import "github.com/chrubit/restc/model"
 
 // ProtocolVersion is the version of the protocol between restc and its plugins.
 const ProtocolVersion = 1

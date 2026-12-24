@@ -9,7 +9,7 @@ import (
 	"strings"
 	"syscall"
 
-	"chrubit.com/restc/plugin"
+	"github.com/chrubit/restc/plugin"
 )
 
 // resolvedDirectory is a directory of the layout: an output restc owns, or a schema.
