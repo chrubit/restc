@@ -1,0 +1,17 @@
+// Limits how often one caller can send requests. Requests over the limit are refused.
+middleware RateLimit {
+    // Sustained number of requests a caller may send each minute.
+    uint32 requests_per_minute
+
+    // Extra requests accepted in a short spike above the sustained rate.
+    uint32 burst { default: 20 }
+}
+
+// Records each request for troubleshooting and audit.
+middleware RequestLogging {
+    // Header names, in lowercase, whose values are never written to the log.
+    string[] redacted_headers
+
+    // Whether request and response bodies are logged. They may hold personal data.
+    bool include_bodies { default: false }
+}

@@ -1,0 +1,56 @@
+// Languages
+//
+// The languages greetings can be written in and translated to.
+resource Languages {
+    base: "/languages"
+
+    // List languages
+    //
+    // Returns every enabled language. No credentials are needed.
+    get List(ListLanguagesRequest) returns (Language[]) {
+        access: public
+        tags: ["languages"]
+    }
+
+    // Replace the enabled languages
+    //
+    // Swaps the whole set of enabled languages. Languages left out are disabled, and existing
+    // messages in them stay readable.
+    put Replace(ReplaceLanguagesRequest) returns (Language[]) {
+        schema: [AccessToken, ClientCertificate]
+        require: ["languages.write"]
+        tags: ["languages", "administration"]
+
+        yields ErrForbidden { message: "You are not allowed to change the languages." }
+    }
+}
+
+// Filters for the list of languages.
+message ListLanguagesRequest {
+    // Only languages that support this tone.
+    GreetingTone tone { via: query }
+}
+
+// A language greetings can be written in.
+message Language {
+    // BCP 47 tag that identifies the language.
+    string code! { format: "bcp47_language_tag" example: "pt-BR" }
+
+    // English name of the language.
+    string name! { min: 2 max: 60 example: "Portuguese (Brazil)" }
+
+    // ISO 15924 code of the writing system.
+    string script { len: 4 pattern: "^[A-Z][a-z]{3}$" default: "Latn" example: "Latn" }
+
+    // Tones that can be used in this language.
+    GreetingTone[] tones { unique_list_elements: true example: [CASUAL, FORMAL] }
+
+    // Day the language was first enabled.
+    date added_on { min: "2020-01-01" example: "2026-03-15" }
+}
+
+// The new set of enabled languages.
+message ReplaceLanguagesRequest {
+    // Every language to keep enabled.
+    Language[] languages! { min_list_elements: 1 max_list_elements: 200 }
+}

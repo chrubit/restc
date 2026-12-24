@@ -1,0 +1,54 @@
+// Health
+//
+// Check that the service is working.
+resource Health {
+    base: "/health"
+
+    yields ErrServiceUnavailable { message: "The service cannot take requests right now." }
+
+    // Check the service
+    //
+    // Answers whether the service can take requests. No credentials are needed.
+    get Get() returns (HealthStatus) {
+        access: public
+        tags: ["health"]
+    }
+
+    // Diagnose the service
+    //
+    // Reports the state of each dependency, for operators.
+    get action Diagnose() returns (HealthReport) {
+        schema: [OperatorPassword, ClientCertificate]
+        tags: ["health", "administration"]
+    }
+
+    // Ping the service
+    //
+    // Succeeds with an empty answer when the service is running. Use the health check
+    // instead, which also says whether requests can be served.
+    get action Ping() returns () {
+        access: public
+        deprecated: "2026-06-01"
+        sunset: "2027-06-01"
+        replacement: Get
+        tags: ["health"]
+    }
+}
+
+// Overall state of the service.
+message HealthStatus {
+    // Whether the service can take requests.
+    bool ready
+
+    // How long the service has been running, in seconds.
+    int64 uptime_seconds { min: 0 }
+}
+
+// Detailed state of the service and what it depends on.
+message HealthReport {
+    // Time a request to the storage takes, in milliseconds.
+    float64 storage_latency_ms { min: 0 example: 3.5 }
+
+    // Current problems of each dependency, keyed by its name. Healthy ones are left out.
+    map<string, string[]> problems
+}

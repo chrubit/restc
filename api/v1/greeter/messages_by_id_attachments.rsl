@@ -1,0 +1,47 @@
+// Attachments
+//
+// Files sent along with a greeting, such as a picture or a card.
+resource MessagesByIdAttachments {
+    base: "/messages/{id}/attachments"
+    require: ["attachments.read"]
+
+    yields ErrNotFound { message: "There is no message with this identifier." }
+
+    // List the attachments of a message
+    get List(ListAttachmentsRequest) returns (Attachment[]) {
+        tags: ["attachments"]
+    }
+
+    // Upload an attachment
+    //
+    // Adds a file of up to 10 MiB to a message. Images, audio and PDF files are accepted.
+    post Create(CreateAttachmentRequest) returns (Attachment) {
+        require: ["attachments.write"]
+        tags: ["attachments"]
+
+        yields ErrMessageArchived
+        yields ErrContentTooLarge { message: "The file is larger than 10 MiB." }
+        yields ErrUnsupportedMediaType { message: "This type of file cannot be attached." }
+    }
+}
+
+// Which message to list the attachments of.
+message ListAttachmentsRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+}
+
+// The file to attach.
+message CreateAttachmentRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+
+    // Content of the file, at most 10485760 bytes.
+    bytes content! { via: multipart min: 1 max: 10485760 }
+
+    // Name the file is shown and downloaded with.
+    string file_name! { via: multipart min: 1 max: 255 example: "card.png" }
+
+    // Short text shown under the file.
+    string caption { via: multipart max: 140 }
+}

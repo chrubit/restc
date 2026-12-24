@@ -1,0 +1,50 @@
+// Access token
+//
+// A signed token sent as a bearer credential. It carries the scopes that were granted to the
+// application, and each endpoint states the scope it needs.
+security AccessToken {
+    type: bearer
+    format: jwt
+    scopes: [
+        "messages.read",
+        "messages.write",
+        "messages.delete",
+        "attachments.read",
+        "attachments.write",
+        "languages.write",
+    ]
+}
+
+// Session cookie
+//
+// Set by signing in, for browser applications. It stays valid until you sign out or the
+// session expires.
+security SessionCookie {
+    type: cookie
+    name: "greeter_session"
+}
+
+// API key
+//
+// A long-lived key for scripts and server integrations. Keep it secret: it acts as the
+// account that created it.
+security ApiKey {
+    type: apikey
+    in: header
+    name: "X-Api-Key"
+}
+
+// Operator password
+//
+// The user name and password of a service operator, for diagnostics only.
+security OperatorPassword {
+    type: basic
+    realm: "Greeter operations"
+}
+
+// Client certificate
+//
+// Mutual TLS, for trusted internal services. The certificate is issued by the operators.
+security ClientCertificate {
+    type: mtls
+}

@@ -1,0 +1,11 @@
+// The caller sent more requests than the rate limit allows.
+error ErrTooManyRequests {
+    message: "Too many requests. Wait a moment before trying again."
+}
+
+// The message is archived and cannot be changed until it is restored.
+error ErrMessageArchived {
+    status: 409
+    code: "MESSAGE_ARCHIVED"
+    message: "The message is archived."
+}

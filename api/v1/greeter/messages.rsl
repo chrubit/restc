@@ -1,0 +1,210 @@
+// Messages
+//
+// Send greetings and find the ones you can see.
+resource Messages {
+    base: "/messages"
+    require: ["messages.read"]
+
+    // List messages
+    //
+    // Returns messages newest first, one page at a time.
+    get List(ListMessagesRequest) returns (ListMessagesResponse) {
+        tags: ["messages"]
+    }
+
+    // Send a message
+    //
+    // Creates a greeting and delivers it at once, or at the requested time. Repeating a call
+    // with the same idempotency key returns the first message instead of sending another.
+    post Create(CreateMessageRequest) returns (CreateMessageResponse) {
+        require: ["messages.write"]
+        tags: ["messages"]
+
+        use RateLimit { requests_per_minute: 60 }
+
+        yields ErrConflict { message: "The idempotency key was used with different content." }
+        yields ErrUnprocessableContent { message: "The greeting was rejected by moderation." }
+    }
+
+    // Import messages
+    //
+    // Creates many greetings in one call. Entries that fail moderation are skipped and
+    // counted, and the others are still created.
+    post action Import(ImportMessagesRequest) returns (ImportMessagesResponse) {
+        require: ["messages.write"]
+        tags: ["messages", "bulk"]
+
+        yields ErrContentTooLarge { message: "The import holds too much data." }
+    }
+
+    // Count messages
+    //
+    // Returns how many messages match a filter, without returning them.
+    query action Count(CountMessagesRequest) returns (MessageCount) {
+        tags: ["messages", "search"]
+    }
+
+    // Search messages
+    //
+    // Finds messages by their text and other properties, best matches first.
+    query Search(SearchMessagesRequest) returns (SearchMessagesResponse) {
+        tags: ["messages", "search"]
+    }
+}
+
+// Paging and filters for the list of messages.
+message ListMessagesRequest {
+    // Largest number of messages to return.
+    uint32 page_size { via: query min: 1 max: 100 default: 25 }
+
+    // Cursor from the previous page. Leave empty for the first page.
+    string page_token { via: query }
+
+    // Only messages in this state.
+    MessageStatus status { via: query default: ACTIVE }
+
+    // Only messages in one of these languages, comma separated.
+    string[] languages {
+        via: query
+        separator: ","
+        format: "bcp47_language_tag"
+        max_list_elements: 10
+        unique_list_elements: true
+        example: ["en-GB", "pt-BR"]
+    }
+
+    // Only messages created on or after this day, in UTC.
+    date created_since { via: query example: "2026-12-01" }
+}
+
+// A page of messages with the cursor for the next one.
+message ListMessagesResponse {
+    // The messages on this page, newest first.
+    Message[] data
+
+    // The cursor to pass as page_token to get the next page. Empty on the last page.
+    string next_page_token
+}
+
+// The greeting to send.
+message CreateMessageRequest {
+    // Unique value of your choice that makes a retry safe. Remembered for 24 hours.
+    string idempotency_key { via: header name: "Idempotency-Key" max: 64 }
+
+    // The greeting, as plain text of up to 500 characters.
+    string text! { min: 1 max: 500 moderated: true example: "Happy birthday, Ana!" }
+
+    // Language of the text, as a BCP 47 tag from the list of languages.
+    string language! { format: "bcp47_language_tag" example: "en-GB" }
+
+    // How formal the greeting sounds.
+    GreetingTone tone { default: CASUAL }
+
+    // Email addresses of the people to greet, at most 50.
+    string[] recipients! {
+        format: "email"
+        min_list_elements: 1
+        max_list_elements: 50
+        unique_list_elements: true
+        example: ["ana@example.com"]
+    }
+
+    // Identifier of the message this one answers.
+    string reply_to { format: "uuid" }
+
+    // When to deliver, up to 90 days ahead. Leave out to send at once.
+    timestamp send_at { max_days_ahead: 90 example: "2026-12-31T23:00:00Z" }
+
+    // Your own key and value pairs, at most 20.
+    map<string, string> metadata { max_map_entries: 20 max: 200 }
+}
+
+// The created message and where to find it.
+message CreateMessageResponse {
+    // Address of the new message.
+    string location { via: header name: "Location" }
+
+    // The message as it was stored.
+    Message data
+}
+
+// Greetings to create in bulk.
+message ImportMessagesRequest {
+    // The greetings, at most 1000 in one call.
+    ImportedMessage[] messages! { min_list_elements: 1 max_list_elements: 1000 }
+}
+
+// One greeting of a bulk import.
+message ImportedMessage {
+    // The greeting, as plain text of up to 500 characters.
+    string text! { min: 1 max: 500 moderated: true }
+
+    // Language of the text, as a BCP 47 tag.
+    string language! { format: "bcp47_language_tag" example: "fr-FR" }
+
+    // How formal the greeting sounds.
+    GreetingTone tone { default: CASUAL }
+}
+
+// What a bulk import created.
+message ImportMessagesResponse {
+    // The created messages, in the order they were sent.
+    Message[] data
+
+    // Number of entries that were skipped by moderation.
+    uint32 skipped_count
+}
+
+// Which messages to count.
+message CountMessagesRequest {
+    // Conditions a message must meet to be counted.
+    MessageFilter filter!
+}
+
+// Number of messages that match a filter.
+message MessageCount {
+    // How many messages match.
+    uint64 total
+}
+
+// What to search for.
+message SearchMessagesRequest {
+    // Conditions a message must meet.
+    MessageFilter filter!
+
+    // Largest number of matches to return.
+    uint32 page_size { min: 1 max: 100 default: 25 }
+
+    // Cursor from the previous page. Leave empty for the first page.
+    string page_token
+}
+
+// Conditions that select messages. A message must meet all that are given.
+message MessageFilter {
+    // Words that must appear in the text.
+    string text { min: 2 max: 100 example: "birthday" }
+
+    // Only messages with one of these tones.
+    GreetingTone[] tones { unique_list_elements: true }
+
+    // Only messages in this state.
+    MessageStatus status
+
+    // Only messages created at or after this moment.
+    timestamp created_after
+
+    // Only messages whose metadata has all of these pairs.
+    map<string, string> metadata { max_map_entries: 5 }
+}
+
+// A page of search results.
+message SearchMessagesResponse {
+    // The matching messages, best matches first.
+    Message[] data
+
+    // The cursor to pass as page_token to get the next page. Empty on the last page.
+    string next_page_token
+
+    // Approximate number of matches across all pages.
+    uint64 estimated_total
+}

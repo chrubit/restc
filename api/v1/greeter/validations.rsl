@@ -1,0 +1,17 @@
+// Screening of text that other people will read.
+validation ContentPolicy {
+    // Requires the text to pass moderation for abusive or unwanted content.
+    bool moderated {
+        applies_to: [string]
+        message: "The text does not meet the content policy."
+    }
+}
+
+// Limits on how far in the future something can be planned.
+validation SchedulingWindow {
+    // Latest accepted moment, in days counted from the time of the request.
+    uint32 max_days_ahead {
+        applies_to: [timestamp]
+        message: "The time is too far in the future."
+    }
+}

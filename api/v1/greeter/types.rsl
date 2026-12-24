@@ -1,0 +1,95 @@
+// A greeting sent by one person, with its replies.
+message Message {
+    // Unique identifier of the message.
+    string id { format: "uuid" example: "3f2b8c1e-9a4d-4f6b-8c2a-1d5e7f9a0b3c" }
+
+    // Who sent the greeting.
+    Author author
+
+    // The greeting itself, as plain text.
+    string text { example: "Happy birthday, Ana!" }
+
+    // Language of the text, as a BCP 47 tag.
+    string language { format: "bcp47_language_tag" example: "en-GB" }
+
+    // How formal the greeting sounds.
+    GreetingTone tone
+
+    // Where the message is in its life cycle.
+    MessageStatus status
+
+    // When the message was created.
+    timestamp created_at { example: "2026-12-01T09:00:00Z" }
+
+    // When the message is, or was, delivered. Absent when it was sent at once.
+    timestamp send_at
+
+    // Version tag of the content. Send it in If-Match to avoid overwriting newer changes.
+    string etag
+
+    // Your own key and value pairs, returned unchanged.
+    map<string, string> metadata
+
+    // Files attached to the message.
+    Attachment[] attachments
+
+    // Answers to this message, oldest first, each with its own replies.
+    Message[] replies
+}
+
+// The person who sent a message.
+message Author {
+    // Unique identifier of the account.
+    string id { format: "uuid" }
+
+    // Name shown next to the greeting.
+    string display_name { example: "Sam Rivera" }
+
+    // Contact address of the author.
+    string email { format: "email" example: "sam@example.com" }
+}
+
+// A file attached to a message.
+message Attachment {
+    // Unique identifier of the attachment.
+    string id { format: "uuid" }
+
+    // Original name of the file.
+    string file_name { example: "card.png" }
+
+    // Media type of the file.
+    string content_type { example: "image/png" }
+
+    // Size of the file in bytes.
+    uint64 size_bytes
+
+    // SHA-256 digest of the file, to check a download.
+    bytes sha256
+
+    // Short-lived address to download the file from.
+    string download_url { format: "http_url" }
+}
+
+// How formal a greeting sounds.
+enum GreetingTone {
+    // Friendly and relaxed, for people you know.
+    CASUAL
+    
+    // Polite, for work and strangers.
+    FORMAL
+
+    // Cheerful, for celebrations.
+    FESTIVE
+}
+
+// Where a message is in its life cycle.
+enum MessageStatus {
+    // Waiting for its delivery time.
+    SCHEDULED
+
+    // Delivered and visible.
+    ACTIVE
+
+    // Hidden from the default listing and read-only.
+    ARCHIVED
+}

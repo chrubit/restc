@@ -1,0 +1,46 @@
+// Message as Markdown
+//
+// Read or rewrite the text of a greeting as a Markdown document.
+resource MessagesByIdMd {
+    base: "/messages/{id}.md"
+    require: ["messages.read"]
+
+    yields ErrNotFound { message: "There is no message with this identifier." }
+
+    // Get the Markdown of a message
+    get Get(GetMessageMarkdownRequest) returns (MessageMarkdown) {
+        tags: ["messages", "markdown"]
+    }
+
+    // Replace the Markdown of a message
+    //
+    // Overwrites the whole text of the message with the document sent.
+    put Replace(ReplaceMessageMarkdownRequest) returns (MessageMarkdown) {
+        require: ["messages.write"]
+        tags: ["messages", "markdown"]
+
+        yields ErrMessageArchived
+        yields ErrUnprocessableContent { message: "The greeting was rejected by moderation." }
+    }
+}
+
+// Which message to read as Markdown.
+message GetMessageMarkdownRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+}
+
+// The new Markdown of a message.
+message ReplaceMessageMarkdownRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+
+    // The whole document, up to 2000 characters.
+    string content! { min: 1 max: 2000 moderated: true example: "**Happy birthday**, Ana!" }
+}
+
+// The text of a message as Markdown.
+message MessageMarkdown {
+    // The Markdown document.
+    string content
+}

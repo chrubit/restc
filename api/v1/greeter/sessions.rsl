@@ -1,0 +1,89 @@
+// Sessions
+//
+// Sign in and out from a browser.
+resource Sessions {
+    base: "/sessions"
+
+    // Sign in
+    //
+    // Checks the user name and password and sets the session cookie. Too many failures lock
+    // the account for a while.
+    post Create(CreateSessionRequest) returns (CreateSessionResponse) {
+        access: public
+        tags: ["sessions"]
+
+        use LoginThrottle { max_attempts: 5 }
+
+        yields ErrUnauthorized { message: "The user name or password is wrong." }
+        yields ErrAccountLocked
+    }
+
+    // Get the current session
+    get Get() returns (Session) {
+        schema: [SessionCookie]
+        tags: ["sessions"]
+    }
+
+    // Sign out
+    //
+    // Ends the current session. Its cookie stops working at once.
+    delete Delete(DeleteSessionRequest) returns () {
+        schema: [SessionCookie]
+        tags: ["sessions"]
+    }
+}
+
+// Credentials of the person signing in.
+message CreateSessionRequest {
+    // Name of the account.
+    string username! { via: form min: 3 max: 32 pattern: "^[a-z0-9._-]+$" example: "sam.rivera" }
+
+    // Password of the account.
+    string password! { via: form min: 12 max: 128 }
+
+    // Keep the session for 30 days instead of until the browser closes.
+    bool remember_me { via: form default: false }
+}
+
+// The new session and its cookie.
+message CreateSessionResponse {
+    // Value of the session cookie. Browsers store and send it on their own.
+    string session_token { via: cookie name: "greeter_session" }
+
+    // Tells caches not to store this response.
+    string cache_control { via: header name: "Cache-Control" example: "no-store" }
+
+    // The session that was opened.
+    Session data
+}
+
+// A signed-in browser session.
+message Session {
+    // Account that is signed in.
+    Author user
+
+    // When the session stops being valid.
+    timestamp expires_at { example: "2027-01-01T00:00:00Z" }
+}
+
+// Slows down password guessing.
+middleware LoginThrottle {
+    // Failed sign-ins allowed before the account is locked.
+    uint32 max_attempts
+
+    // How long the account stays locked, in minutes.
+    uint32 lockout_minutes { default: 15 }
+}
+
+// The account is locked after too many failed sign-ins.
+error ErrAccountLocked {
+    status: 423
+    code: "SESSION_ACCOUNT_LOCKED"
+    message: "The account is locked. Try again later."
+}
+
+// Which session to end.
+message DeleteSessionRequest {
+    // Value of the session cookie to end.
+    string session_token { via: cookie name: "greeter_session" }
+}

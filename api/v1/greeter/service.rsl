@@ -1,0 +1,27 @@
+// Greeter API
+//
+// Send greetings in the language and tone of your choice, find and translate them, attach
+// files to them and follow new ones live.
+service Greeter {
+    title: "Greeter API"
+    version: "1.0.0"
+    restc: "1.0"
+    base: "/v1"
+
+    terms: "https://example.com/greeter/terms"
+    contact_email: "api@example.com"
+    license_name: "Apache 2.0"
+    license_url: "https://www.apache.org/licenses/LICENSE-2.0"
+    external_docs_title: "Greeter guides"
+    external_docs_url: "https://example.com/greeter/docs"
+
+    access: protected
+    schema: [AccessToken, SessionCookie, ApiKey]
+
+    use RateLimit { requests_per_minute: 600 }
+    use RequestLogging { redacted_headers: ["authorization", "cookie", "x-api-key"] }
+
+    yields ErrBadRequest { message: "The request is malformed or a value is not allowed." }
+    yields ErrUnauthorized { message: "The credentials are missing or no longer valid." }
+    yields ErrTooManyRequests
+}
