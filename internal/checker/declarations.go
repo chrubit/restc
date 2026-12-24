@@ -1,0 +1,249 @@
+package checker
+
+import (
+	"context"
+	"slices"
+	"strings"
+
+	"chrubit.com/restc/internal/ast"
+	"chrubit.com/restc/internal/token"
+)
+
+// namedPosition is a name and where it is written, for rules about repeats.
+type namedPosition struct {
+	name string
+	pos  token.Pos
+}
+
+// CheckDeclarations checks what can be judged before following any reference: names,
+// repeats and empty declarations. Call it through Check, which sets up the state it needs.
+func (c *Checker) CheckDeclarations(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	c.checkTopLevelNames()
+	c.checkServiceCount()
+	c.checkFieldNamesUnique()
+	c.checkEnumMembersUnique()
+	c.checkPropertyKeysUnique()
+	c.checkNameStyles()
+	c.checkEnumsNotEmpty()
+	c.checkUnionsNotEmpty()
+	c.checkEndpoints()
+	c.checkErrorCodesUnique()
+	c.checkValidationNames()
+	return nil
+}
+
+// checkTopLevelNames checks every declaration against the shared namespace.
+func (c *Checker) checkTopLevelNames() {
+	for _, declaration := range c.program.declarations {
+		c.checkTopLevelName(declaration)
+	}
+}
+
+// checkTopLevelName reports a reserved or repeated name, never both.
+func (c *Checker) checkTopLevelName(declaration ast.Declaration) {
+	name, kind, pos := describeDeclaration(declaration)
+	if reservedAs := c.reservedAs(declaration); reservedAs != "" {
+		c.report(pos, ErrReservedName, name, reservedAs)
+		return
+	}
+
+	first := c.symbols.findColliding(name)
+	if first.declaration == declaration {
+		return
+	}
+	// A second service is already reported by checkServiceCount.
+	if kind == SERVICE_SYMBOL && first.kind == SERVICE_SYMBOL {
+		return
+	}
+	c.report(pos, ErrDuplicateName, name, c.positionOf(first.pos))
+}
+
+// reservedAs says which built-in owns the name of the declaration, or "" when none does.
+// Overriding a built-in error under its exact name is allowed.
+func (c *Checker) reservedAs(declaration ast.Declaration) string {
+	name, _, _ := describeDeclaration(declaration)
+	if isScalarSpelling(name) {
+		return builtinTypeDescription
+	}
+
+	owner := c.symbols.findColliding(name)
+	if !owner.builtin || owner.declaration == declaration {
+		return ""
+	}
+	if owner.isUntouchedBuiltin() || owner.name != name {
+		return builtinErrorDescription
+	}
+	return ""
+}
+
+// isScalarSpelling catches any capitalisation of a scalar name, such as String or Uint_32.
+func isScalarSpelling(name string) bool {
+	squashed := strings.ToLower(strings.ReplaceAll(name, "_", ""))
+	return slices.Contains(scalarNames, squashed)
+}
+
+// checkServiceCount requires exactly one service.
+func (c *Checker) checkServiceCount() {
+	if len(c.program.services) == 0 {
+		c.report(c.startOfProgram(), ErrMissingService)
+		return
+	}
+
+	first := c.program.services[0]
+	for _, extra := range c.program.services[1:] {
+		c.report(extra.Pos, ErrMultipleServices, extra.Name, c.positionOf(first.Pos))
+	}
+}
+
+// startOfProgram is where problems that belong to no declaration are reported.
+func (c *Checker) startOfProgram() token.Pos {
+	const startOfFirstFile token.Pos = 1
+	return startOfFirstFile
+}
+
+// checkFieldNamesUnique rejects repeated fields within one declaration.
+func (c *Checker) checkFieldNamesUnique() {
+	declarations := slices.Concat(c.program.messages, c.program.unions, c.program.middlewares)
+	for _, declaration := range declarations {
+		c.checkNamesUnique(fieldNames(declaration.Fields))
+	}
+	c.checkNamesUnique(c.validationKeys())
+}
+
+// validationKeys lists every custom validation. All blocks share one scope, because a field
+// refers to a validation by its name alone.
+func (c *Checker) validationKeys() []namedPosition {
+	var keys []namedPosition
+	for _, block := range c.program.validations {
+		keys = append(keys, fieldNames(block.Fields)...)
+	}
+	return keys
+}
+
+// fieldNames pairs each field name with its position.
+func fieldNames(fields []ast.Field) []namedPosition {
+	names := make([]namedPosition, len(fields))
+	for index, field := range fields {
+		names[index] = namedPosition{field.Name, field.Pos}
+	}
+	return names
+}
+
+// checkEnumMembersUnique rejects repeated values within one enum.
+func (c *Checker) checkEnumMembersUnique() {
+	for _, enum := range c.program.enums {
+		c.checkNamesUnique(memberNames(enum))
+	}
+}
+
+// memberNames pairs each enum value with its position.
+func memberNames(enum *ast.Enum) []namedPosition {
+	names := make([]namedPosition, len(enum.Members))
+	for index, member := range enum.Members {
+		names[index] = namedPosition{member.Name, member.Pos}
+	}
+	return names
+}
+
+// checkNamesUnique reports names that repeat in one scope and returns where the repeats are,
+// so later rules can skip them.
+func (c *Checker) checkNamesUnique(names []namedPosition) map[token.Pos]bool {
+	firstByKey := map[string]token.Pos{}
+	duplicates := map[token.Pos]bool{}
+	for _, named := range names {
+		first, taken := firstByKey[collisionKey(named.name)]
+		if !taken {
+			firstByKey[collisionKey(named.name)] = named.pos
+			continue
+		}
+		c.report(named.pos, ErrDuplicateName, named.name, c.positionOf(first))
+		duplicates[named.pos] = true
+	}
+	return duplicates
+}
+
+// checkPropertyKeysUnique rejects a key set twice in any braced list.
+func (c *Checker) checkPropertyKeysUnique() {
+	for _, properties := range c.program.propertyLists() {
+		c.checkKeysUnique(properties)
+	}
+}
+
+// checkKeysUnique checks one braced list.
+func (c *Checker) checkKeysUnique(properties []ast.Property) {
+	firstByKey := map[string]token.Pos{}
+	for _, property := range properties {
+		first, taken := firstByKey[collisionKey(property.Key)]
+		if !taken {
+			firstByKey[collisionKey(property.Key)] = property.Pos
+			continue
+		}
+		c.report(property.Pos, ErrDuplicateProperty, property.Key, c.positionOf(first))
+	}
+}
+
+// checkEnumsNotEmpty applies checkEnumNotEmpty to every enum.
+func (c *Checker) checkEnumsNotEmpty() {
+	for _, enum := range c.program.enums {
+		c.checkEnumNotEmpty(enum)
+	}
+}
+
+// checkEnumNotEmpty rejects an enum with no values, which nothing could be.
+func (c *Checker) checkEnumNotEmpty(enum *ast.Enum) {
+	if len(enum.Members) == 0 {
+		c.report(enum.Pos, ErrEmptyEnum, enum.Name)
+	}
+}
+
+// checkUnionsNotEmpty applies checkUnionNotEmpty to every union.
+func (c *Checker) checkUnionsNotEmpty() {
+	for _, union := range c.program.unions {
+		c.checkUnionNotEmpty(union)
+	}
+}
+
+// checkUnionNotEmpty rejects a union with no members, which nothing could be.
+func (c *Checker) checkUnionNotEmpty(union *ast.Message) {
+	if len(union.Fields) == 0 {
+		c.report(union.Pos, ErrEmptyUnion, union.Name)
+	}
+}
+
+// checkEndpoints checks the endpoints of each resource against each other.
+func (c *Checker) checkEndpoints() {
+	for _, resource := range c.program.resources {
+		duplicates := c.checkNamesUnique(endpointNames(resource))
+		c.checkOnePlainEndpointPerMethod(resource, duplicates)
+	}
+}
+
+// endpointNames pairs each endpoint name with its position.
+func endpointNames(resource *ast.Resource) []namedPosition {
+	names := make([]namedPosition, len(resource.Endpoints))
+	for index, endpoint := range resource.Endpoints {
+		names[index] = namedPosition{endpoint.Name, endpoint.Pos}
+	}
+	return names
+}
+
+// checkOnePlainEndpointPerMethod allows one non-action endpoint per method, since two would
+// share a route.
+func (c *Checker) checkOnePlainEndpointPerMethod(resource *ast.Resource, duplicateNames map[token.Pos]bool) {
+	firstByMethod := map[string]ast.Endpoint{}
+	for _, endpoint := range resource.Endpoints {
+		if endpoint.Action || duplicateNames[endpoint.Pos] {
+			continue
+		}
+		first, taken := firstByMethod[endpoint.Method]
+		if !taken {
+			firstByMethod[endpoint.Method] = endpoint
+			continue
+		}
+		c.report(endpoint.Pos, ErrDuplicateMethod,
+			endpoint.Method, endpoint.Name, first.Name, c.positionOf(first.Pos))
+	}
+}
