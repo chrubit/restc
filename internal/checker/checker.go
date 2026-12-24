@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package checker validates a set of parsed .rsl files as one program, and builds the model
 // of a program that has no errors.
 //

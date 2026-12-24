@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package project reads restc.yaml, the file that lists the builds of a project.
 package project
 

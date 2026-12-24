@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package checker
 
 // The rules that reject a program. Pass report the arguments listed above a rule, in that

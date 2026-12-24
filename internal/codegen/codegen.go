@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package codegen is the compiler side of restc plugins: it finds them, talks to them, checks
 // what they return and keeps the output directories in step with it.
 package codegen

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package parser builds an AST from the lexer's tokens.
 //
 // Grammar:

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package plugin is what a restc code generation plugin is written with.
 //
 // A plugin is an executable named restc-gen-<id> on PATH. It implements Generator and at

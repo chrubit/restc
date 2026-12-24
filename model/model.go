@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package model is the checked program that codegen plugins read as JSON.
 //
 // A model exists only for a program without errors. Cross-references are by name, lists keep

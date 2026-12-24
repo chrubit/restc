@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package validation
 
 // Names of the string validations that code refers to. Several also apply to other types.

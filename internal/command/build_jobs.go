@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package command
 
 import "github.com/chrubit/restc/internal/codegen"

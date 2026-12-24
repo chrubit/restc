@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package token defines the vocabulary shared by the lexer and everything after it.
 package token
 

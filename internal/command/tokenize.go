@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package command
 
 // tokenizeName is the name of the tokenize command.

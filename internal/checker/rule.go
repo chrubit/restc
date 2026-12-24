@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package checker
 
 // Severity says whether a diagnostic fails the run.

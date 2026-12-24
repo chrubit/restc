@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Command restc checks .rsl schemas and generates code from them through plugins.
 // Run "restc help" for the commands.
 package main

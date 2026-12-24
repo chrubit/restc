@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package validation
 
 // Target is a set of field types, one bit each, used to say what a validation accepts.

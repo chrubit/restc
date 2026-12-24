@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Command restc-gen-echo is a reference plugin. Instead of generating code it reports what it
 // was given, and its options make it behave in each way a plugin can, so that the protocol
 // can be tried end to end.

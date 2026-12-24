@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package validation lists the validations a field can use, and decides what can be
 // known about them before any request exists: their argument, conflicts and literal values.
 package validation
