@@ -9,9 +9,9 @@ import (
 	"context"
 
 	"chrubit.com/restc/internal/ast"
-	"chrubit.com/restc/internal/model"
 	"chrubit.com/restc/internal/token"
 	"chrubit.com/restc/internal/validation"
+	"chrubit.com/restc/model"
 )
 
 // Checker checks one program at a time. It can be reused, but not by several goroutines.
