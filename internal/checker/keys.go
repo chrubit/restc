@@ -7,7 +7,6 @@ const (
 	ACCESS_KEY              = "access"
 	APPLIES_TO_KEY          = "applies_to"
 	BASE_KEY                = "base"
-	CODE_KEY                = "code"
 	CONTACT_EMAIL_KEY       = "contact_email"
 	DEFAULT_KEY             = "default"
 	DEPRECATED_KEY          = "deprecated"

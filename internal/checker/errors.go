@@ -79,9 +79,6 @@ var (
 	// Args: key, block.
 	ErrUnknownProperty = newError("property is not allowed here", "%q in %s")
 
-	// Args: key, block, replacement.
-	ErrReplacedProperty = newError("property is not allowed here", "%q in %s, use %q instead")
-
 	// Args: key, block.
 	ErrMissingProperty = newError("required property is missing", "%q in %s")
 

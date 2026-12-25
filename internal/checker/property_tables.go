@@ -30,13 +30,11 @@ const (
 	ANY_VALUE // checked elsewhere
 )
 
-// propertySpec says that a key is allowed in a block, and what its value must be. A key with
-// a replacedBy is rejected in favour of that one.
+// propertySpec says that a key is allowed in a block, and what its value must be.
 type propertySpec struct {
-	key        string
-	kind       valueKind
-	required   bool
-	replacedBy string
+	key      string
+	kind     valueKind
+	required bool
 }
 
 // securityBindingTable holds the keys that service, resource and endpoint share.
@@ -119,25 +117,19 @@ var unknownSecurityTable = []propertySpec{
 	{key: REALM_KEY, kind: ANY_VALUE},
 }
 
-// replacedErrorKeys are keys an error block rejects, naming the key to write instead.
-var replacedErrorKeys = []propertySpec{
-	{key: CODE_KEY, replacedBy: TYPE_KEY},
-	{key: MESSAGE_KEY, replacedBy: TITLE_KEY},
-}
-
 // newErrorTable is for errors that are not built in, which must say everything.
-var newErrorTable = slices.Concat([]propertySpec{
+var newErrorTable = []propertySpec{
 	{key: STATUS_KEY, kind: INT_VALUE, required: true},
 	{key: TYPE_KEY, kind: STRING_VALUE, required: true},
 	{key: TITLE_KEY, kind: TEXT_VALUE, required: true},
-}, replacedErrorKeys)
+}
 
 // errorOverrideTable is for overrides of built-in errors, which keep the built-in status.
-var errorOverrideTable = slices.Concat([]propertySpec{
+var errorOverrideTable = []propertySpec{
 	{key: STATUS_KEY, kind: INT_VALUE},
 	{key: TYPE_KEY, kind: STRING_VALUE, required: true},
 	{key: TITLE_KEY, kind: TEXT_VALUE, required: true},
-}, replacedErrorKeys)
+}
 
 // validationFieldTable lists the keys of a custom validation declaration.
 var validationFieldTable = []propertySpec{
