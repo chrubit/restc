@@ -105,22 +105,15 @@ func (c *Checker) effectiveYields(ref endpointRef) []ast.Yield {
 	return merged
 }
 
-// effectiveUses collects the middleware of all levels. A narrower use of the same middleware
-// replaces the outer one but keeps its place, so overriding values does not reorder the chain.
+// effectiveUses collects the middleware of all levels, outermost first.
 func (c *Checker) effectiveUses(ref endpointRef) []ast.Use {
-	var merged []ast.Use
+	var uses []ast.Use
 	for _, block := range c.levels(ref) {
 		for _, use := range block.Uses {
-			if c.program.links.uses[use.Pos] == nil {
-				continue
+			if c.program.links.uses[use.Pos] != nil {
+				uses = append(uses, use)
 			}
-			index := slices.IndexFunc(merged, func(outer ast.Use) bool { return outer.Name == use.Name })
-			if index < 0 {
-				merged = append(merged, use)
-				continue
-			}
-			merged[index] = use
 		}
 	}
-	return merged
+	return uses
 }

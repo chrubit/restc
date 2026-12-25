@@ -5,6 +5,7 @@ package checker
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/chrubit/restc/internal/ast"
@@ -230,13 +231,52 @@ func (c *Checker) findOfKind(pos token.Pos, name string, expected symbolKind) *s
 	return found
 }
 
-// resolveUses looks up the middleware of every use line.
+// declaredUse is where a middleware is already applied to a block.
+type declaredUse struct {
+	level string
+	pos   token.Pos
+}
+
+// resolveUses looks up the middleware of every use line, from the outermost level inwards so
+// that each block knows what already applies to it.
 func (c *Checker) resolveUses() {
-	for _, block := range c.program.blocks() {
-		for _, use := range block.Uses {
-			c.resolveUse(use)
+	var fromService map[string]declaredUse
+	for _, service := range c.program.services {
+		applied := c.resolveBlockUses(&service.Block, describe("service", service.Name), nil)
+		if service == c.program.service() {
+			fromService = applied
 		}
 	}
+	for _, resource := range c.program.resources {
+		level := describe("resource", resource.Name)
+		fromResource := c.resolveBlockUses(&resource.Block, level, fromService)
+		for index := range resource.Endpoints {
+			endpoint := &resource.Endpoints[index]
+			c.resolveBlockUses(&endpoint.Block, describe("endpoint", endpoint.Name), fromResource)
+		}
+	}
+}
+
+// resolveBlockUses resolves the use lines of one block and returns what applies inside it.
+func (c *Checker) resolveBlockUses(
+	block *ast.Block, level string, broader map[string]declaredUse,
+) map[string]declaredUse {
+	applied := maps.Clone(broader)
+	if applied == nil {
+		applied = map[string]declaredUse{}
+	}
+	for _, use := range block.Uses {
+		c.resolveUse(use)
+		if c.program.links.uses[use.Pos] == nil {
+			continue
+		}
+		if first, taken := applied[use.Name]; taken {
+			c.report(use.Pos, ErrRepeatedMiddleware, use.Name, first.level, c.positionOf(first.pos))
+			continue
+		}
+		applied[use.Name] = declaredUse{level, use.Pos}
+	}
+	return applied
 }
 
 // resolveUse links one use line.

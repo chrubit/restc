@@ -37,6 +37,10 @@
 // is always a property, even if it is spelled like a keyword. All other
 // keywords are matched by text, only where the grammar expects them.
 //
+// A middleware used by a service applies to all its endpoints, and one used by a
+// resource to the endpoints of that resource. It is declared once per level, and
+// never again at a narrower level of the same path.
+//
 // Comments are not part of the grammar, with one exception: comment lines
 // directly above an item, with no blank line between, become its doc comment
 // (see docs.go). Any item that starts a line can have one. Comments after

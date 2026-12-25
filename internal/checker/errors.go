@@ -31,6 +31,9 @@ var (
 	// Args: name.
 	ErrEmptyUnion = newError("union has no members", "%q")
 
+	// Args: name, level, pos.
+	ErrRepeatedMiddleware = newError("middleware is already declared", "%q is already declared by %s at %s")
+
 	// Args: type, errorName, pos.
 	ErrDuplicateErrorType = newError("error type is already used", "%q is used by %q at %s")
 
