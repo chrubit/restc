@@ -42,7 +42,7 @@ type astDump struct {
 type nodeView struct {
 	Kind string       `json:"kind"`
 	Pos  positionView `json:"pos"`
-	Name string       `json:"name"`
+	Name string       `json:"name,omitempty"`
 	Doc  string       `json:"doc,omitempty"`
 }
 

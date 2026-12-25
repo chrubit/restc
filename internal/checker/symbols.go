@@ -23,7 +23,6 @@ const (
 	MESSAGE_SYMBOL
 	UNION_SYMBOL
 	MIDDLEWARE_SYMBOL
-	VALIDATION_SYMBOL
 	ENUM_SYMBOL
 	ERROR_SYMBOL
 )
@@ -33,12 +32,11 @@ func (kind symbolKind) String() string {
 	return symbolKindDescriptions[kind]
 }
 
-// messageSymbolKinds maps each field list keyword to its kind.
+// messageSymbolKinds maps each keyword that declares a named field list to its kind.
 var messageSymbolKinds = map[ast.MessageKind]symbolKind{
 	ast.MESSAGE:    MESSAGE_SYMBOL,
 	ast.UNION:      UNION_SYMBOL,
 	ast.MIDDLEWARE: MIDDLEWARE_SYMBOL,
-	ast.VALIDATION: VALIDATION_SYMBOL,
 }
 
 // symbol is what a name stands for.

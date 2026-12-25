@@ -10,13 +10,14 @@ import (
 
 // program is every declaration of every file, grouped by kind, in source order.
 type program struct {
+	// declarations are the named ones, so the validations block is not among them.
 	declarations []ast.Declaration
 
 	services   []*ast.Service
 	securities []*ast.Security
 	resources  []*ast.Resource
 
-	// messages, unions, middlewares and validations share one syntax and differ by keyword.
+	// messages, unions, middlewares and validations share one node and differ by keyword.
 	messages    []*ast.Message
 	unions      []*ast.Message
 	middlewares []*ast.Message
@@ -42,7 +43,9 @@ func newProgram(files []*ast.File) *program {
 
 // add files a declaration under its kind.
 func (p *program) add(declaration ast.Declaration) {
-	p.declarations = append(p.declarations, declaration)
+	if !isValidationsBlock(declaration) {
+		p.declarations = append(p.declarations, declaration)
+	}
 
 	switch node := declaration.(type) {
 	case *ast.Service:
@@ -58,6 +61,12 @@ func (p *program) add(declaration ast.Declaration) {
 	case *ast.Error:
 		p.errors = append(p.errors, node)
 	}
+}
+
+// isValidationsBlock reports the block of custom validations.
+func isValidationsBlock(declaration ast.Declaration) bool {
+	message, isMessage := declaration.(*ast.Message)
+	return isMessage && message.Kind == ast.VALIDATION
 }
 
 // addMessage files a field list under the keyword that introduced it.

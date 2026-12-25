@@ -52,7 +52,8 @@ type Resource struct {
 	Documented
 }
 
-// Message covers every declaration whose body is a list of fields.
+// Message covers every declaration whose body is a list of fields. The
+// validations block has no Name.
 type Message struct {
 	Pos    token.Pos
 	Kind   MessageKind
@@ -103,7 +104,7 @@ var messageKindNames = [...]string{
 	MESSAGE:    "MESSAGE",
 	UNION:      "UNION",
 	MIDDLEWARE: "MIDDLEWARE",
-	VALIDATION: "VALIDATION",
+	VALIDATION: "VALIDATIONS",
 }
 
 func (kind MessageKind) String() string {

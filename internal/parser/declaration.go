@@ -13,13 +13,15 @@ const (
 	resourceKeyword = "resource"
 	enumKeyword     = "enum"
 	errorKeyword    = "error"
+
+	validationsKeyword = "validations"
+	validationKeyword  = "validation"
 )
 
 var messageKinds = map[string]ast.MessageKind{
 	"message":    ast.MESSAGE,
 	"union":      ast.UNION,
 	"middleware": ast.MIDDLEWARE,
-	"validation": ast.VALIDATION,
 }
 
 func (p *parser) parseFile() *ast.File {
@@ -48,6 +50,11 @@ func (p *parser) parseDeclaration() ast.Declaration {
 		return p.parseEnum(keyword)
 	case errorKeyword:
 		return p.parseError(keyword)
+	case validationsKeyword:
+		return p.parseValidations(keyword)
+	case validationKeyword:
+		p.failNamedValidations(keyword.Pos)
+		return nil // unreachable: fail panics
 	default:
 		p.fail(keyword.Pos, "unknown declaration %q", keyword.Text)
 		return nil // unreachable: fail panics
@@ -86,6 +93,24 @@ func (p *parser) parseMessage(keyword token.Token, kind ast.MessageKind) *ast.Me
 		Name:       name.Text,
 		Fields:     fields,
 	}
+}
+
+// parseValidations parses validations { ... }, which has no name.
+func (p *parser) parseValidations(keyword token.Token) *ast.Message {
+	if p.at(token.IDENT) {
+		p.failNamedValidations(p.peek().Pos)
+	}
+	return &ast.Message{
+		Pos:        keyword.Pos,
+		Documented: p.docAt(keyword.Pos),
+		Kind:       ast.VALIDATION,
+		Fields:     p.parseFields(),
+	}
+}
+
+func (p *parser) failNamedValidations(pos token.Pos) {
+	p.fail(pos, "the %s block has no name: declare all validations together in one %s { ... }",
+		validationsKeyword, validationsKeyword)
 }
 
 func (p *parser) parseEnum(keyword token.Token) *ast.Enum {

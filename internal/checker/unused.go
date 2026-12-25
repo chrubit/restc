@@ -18,6 +18,7 @@ func (c *Checker) checkUnusedDeclarations() {
 	for _, declaration := range c.program.declarations {
 		c.checkDeclarationUsed(declaration, used)
 	}
+	c.checkValidationsUsed()
 }
 
 // checkDeclarationUsed warns about one unused declaration.
@@ -26,7 +27,7 @@ func (c *Checker) checkDeclarationUsed(declaration ast.Declaration, used map[ast
 		return
 	}
 	name, kind, pos := describeDeclaration(declaration)
-	c.report(pos, WarnUnusedDeclaration, unusedKindName(kind), name)
+	c.report(pos, WarnUnusedDeclaration, describe(unusedKindName(kind), name))
 }
 
 // canBeReferenced excludes services, resources and overrides of built-in errors, which matter
@@ -54,8 +55,6 @@ func unusedKindName(kind symbolKind) string {
 		return "union"
 	case MIDDLEWARE_SYMBOL:
 		return "middleware"
-	case VALIDATION_SYMBOL:
-		return "validation"
 	case ENUM_SYMBOL:
 		return "enum"
 	default:
@@ -68,7 +67,6 @@ func (c *Checker) referencedDeclarations() map[ast.Declaration]bool {
 	used := map[ast.Declaration]bool{}
 	c.markReferencedTypes(used)
 	c.markReferencedBlockNames(used)
-	c.markUsedValidationBlocks(used)
 	return used
 }
 
@@ -111,18 +109,24 @@ func (c *Checker) markReferencedBlockNames(used map[ast.Declaration]bool) {
 	}
 }
 
-// markUsedValidationBlocks counts a block as used when any field uses one of its validations.
-func (c *Checker) markUsedValidationBlocks(used map[ast.Declaration]bool) {
-	usedKeys := map[string]bool{}
-	for _, rules := range c.program.values.validations {
-		for _, rule := range rules {
-			usedKeys[rule.Name] = true
-		}
-	}
+// checkValidationsUsed warns when no field uses any of the custom validations.
+func (c *Checker) checkValidationsUsed() {
+	usedKeys := c.usedValidationNames()
 	for _, block := range c.program.validations {
 		isUsed := slices.ContainsFunc(block.Fields, func(field ast.Field) bool { return usedKeys[field.Name] })
-		if isUsed {
-			used[block] = true
+		if !isUsed {
+			c.report(block.Pos, WarnUnusedDeclaration, validationsBlockDescription)
 		}
 	}
+}
+
+// usedValidationNames returns the name of every validation some field uses.
+func (c *Checker) usedValidationNames() map[string]bool {
+	used := map[string]bool{}
+	for _, rules := range c.program.values.validations {
+		for _, rule := range rules {
+			used[rule.Name] = true
+		}
+	}
+	return used
 }

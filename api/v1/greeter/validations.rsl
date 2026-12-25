@@ -1,14 +1,11 @@
-// Screening of text that other people will read.
-validation ContentPolicy {
+// The validations the Greeter API adds to the built-in ones.
+validations {
     // Requires the text to pass moderation for abusive or unwanted content.
     bool moderated {
         applies_to: [string]
         message: "The text does not meet the content policy."
     }
-}
 
-// Limits on how far in the future something can be planned.
-validation SchedulingWindow {
     // Latest accepted moment, in days counted from the time of the request.
     uint32 max_days_ahead {
         applies_to: [timestamp]

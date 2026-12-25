@@ -25,6 +25,7 @@ func (c *Checker) CheckDeclarations(ctx context.Context) error {
 	}
 	c.checkTopLevelNames()
 	c.checkServiceCount()
+	c.checkValidationsBlockCount()
 	c.checkFieldNamesUnique()
 	c.checkEnumMembersUnique()
 	c.checkPropertyKeysUnique()
@@ -102,6 +103,18 @@ func (c *Checker) checkServiceCount() {
 	}
 }
 
+// checkValidationsBlockCount allows one validations block.
+func (c *Checker) checkValidationsBlockCount() {
+	if len(c.program.validations) == 0 {
+		return
+	}
+
+	first := c.program.validations[0]
+	for _, extra := range c.program.validations[1:] {
+		c.report(extra.Pos, ErrDuplicateName, validationsBlockName, c.positionOf(first.Pos))
+	}
+}
+
 // startOfProgram is where problems that belong to no declaration are reported.
 func (c *Checker) startOfProgram() token.Pos {
 	const startOfFirstFile token.Pos = 1
@@ -117,8 +130,7 @@ func (c *Checker) checkFieldNamesUnique() {
 	c.checkNamesUnique(c.validationKeys())
 }
 
-// validationKeys lists every custom validation. All blocks share one scope, because a field
-// refers to a validation by its name alone.
+// validationKeys lists the name of every custom validation.
 func (c *Checker) validationKeys() []namedPosition {
 	var keys []namedPosition
 	for _, block := range c.program.validations {

@@ -4,12 +4,14 @@
 //
 // Grammar:
 //
-//	file         = { service | security | resource | message | enum | error }
+//	file         = { service | security | resource | message | enum | error
+//	                 | validations }
 //	service      = "service" IDENT block
 //	security     = "security" IDENT properties
-//	message      = ( "message" | "union" | "middleware" | "validation" ) IDENT fields
+//	message      = ( "message" | "union" | "middleware" ) IDENT fields
 //	enum         = "enum" IDENT "{" { IDENT } "}"
 //	error        = "error" IDENT properties
+//	validations  = "validations" fields
 //
 //	resource     = "resource" IDENT "{" { member | endpoint } "}"
 //	endpoint     = METHOD [ "action" ] IDENT "(" [ typeRef ] ")" "returns"
@@ -28,6 +30,9 @@
 //	map          = "map" "<" IDENT "," typeRef ">"
 //	value        = STRING | INT | FLOAT | BOOL | IDENT | list
 //	list         = "[" [ value { "," value } [ "," ] ] "]"
+//
+// A package has at most one validations block, which declares all its custom
+// validations.
 //
 // Empty parentheses mean "nothing": () takes no request and returns () has no
 // response body. The action modifier is only allowed after get, post and query.

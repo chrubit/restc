@@ -243,8 +243,8 @@ var (
 var (
 	WarnNoSecurityBlocks = newWarning("no security block is declared, all endpoints deny access", "")
 
-	// Args: kind, name.
-	WarnUnusedDeclaration = newWarning("declaration is never used", "%s %q")
+	// Args: description of the declaration.
+	WarnUnusedDeclaration = newWarning("declaration is never used", "%s")
 )
 
 // Words and phrases that fill the detail templates, kept here so all message text is in one
@@ -292,6 +292,8 @@ const (
 	unionRequestDescription      = "a union"
 	listRequestDescription       = "a list"
 	cycleSeparator               = " -> "
+	validationsBlockName         = "validations"
+	validationsBlockDescription  = "validations block"
 	targetListProblem            = "expected a non-empty list of target words"
 	unknownTargetProblem         = "%s is not a target"
 	argumentTypeProblem          = "expected %s, got %s"
@@ -311,7 +313,6 @@ var symbolKindDescriptions = [...]string{
 	MESSAGE_SYMBOL:    "a message",
 	UNION_SYMBOL:      "a union",
 	MIDDLEWARE_SYMBOL: "a middleware",
-	VALIDATION_SYMBOL: "a validation block",
 	ENUM_SYMBOL:       "an enum",
 	ERROR_SYMBOL:      "an error",
 }

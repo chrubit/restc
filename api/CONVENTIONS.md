@@ -23,8 +23,8 @@ them is still valid. [v1/greeter](v1/greeter/) follows all of them and is the re
   service shares. `errors.rsl` also holds every override of a built-in error.
 - A message, enum, union, error or middleware of one resource stays in that resource's file.
   A type used by a second resource moves to `types.rsl`.
-- A resource file that grows too big can be split with the suffixes `_types`, `_errors`,
-  `_middlewares` and `_validations`. Do not name a resource so that its file looks like one.
+- A resource file that grows too big can be split with the suffixes `_types`, `_errors` and
+  `_middlewares`. Do not name a resource so that its file looks like one.
 
 ## Order inside a resource file
 
@@ -59,7 +59,9 @@ them is still valid. [v1/greeter](v1/greeter/) follows all of them and is the re
 
 ## Validations
 
-Prefer the built-in ones. Document every custom validation, and use it.
+- Prefer the built-in ones. Document every custom validation, and use it.
+- Declare all custom validations centrally, in one `validations {}` block, in
+  `validations.rsl`.
 
 ## Comments
 

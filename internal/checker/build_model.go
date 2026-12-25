@@ -311,7 +311,7 @@ func (c *Checker) buildMiddlewares() []model.Middleware {
 	return middlewares
 }
 
-// buildValidationDefs lists one entry per custom validation, not per block.
+// buildValidationDefs lists the custom validations in declared order.
 func (c *Checker) buildValidationDefs() []model.ValidationDef {
 	var definitions []model.ValidationDef
 	for _, block := range c.program.validations {

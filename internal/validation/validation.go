@@ -97,7 +97,7 @@ type Validation struct {
 	// Value is the argument: a string, bool, int64, uint64, float64, or a []any of those.
 	Value any
 
-	// Custom marks a validation declared in a validation block, which plugins implement.
+	// Custom marks a validation declared in the validations block, which plugins implement.
 	Custom bool
 }
 
