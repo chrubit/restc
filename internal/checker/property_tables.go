@@ -30,11 +30,13 @@ const (
 	ANY_VALUE // checked elsewhere
 )
 
-// propertySpec says that a key is allowed in a block, and what its value must be.
+// propertySpec says that a key is allowed in a block, and what its value must be. A key with
+// a replacedBy is rejected in favour of that one.
 type propertySpec struct {
-	key      string
-	kind     valueKind
-	required bool
+	key        string
+	kind       valueKind
+	required   bool
+	replacedBy string
 }
 
 // securityBindingTable holds the keys that service, resource and endpoint share.
@@ -51,6 +53,7 @@ var serviceTable = slices.Concat([]propertySpec{
 	{key: RESTC_KEY, kind: STRING_VALUE, required: true},
 	{key: HOST_KEY, kind: STRING_VALUE},
 	{key: BASE_KEY, kind: STRING_VALUE},
+	{key: ERROR_BASE_URI_KEY, kind: STRING_VALUE},
 	{key: TERMS_KEY, kind: STRING_VALUE},
 	{key: CONTACT_EMAIL_KEY, kind: STRING_VALUE},
 	{key: LICENSE_NAME_KEY, kind: TEXT_VALUE},
@@ -116,25 +119,25 @@ var unknownSecurityTable = []propertySpec{
 	{key: REALM_KEY, kind: ANY_VALUE},
 }
 
+// replacedErrorKeys are keys an error block rejects, naming the key to write instead.
+var replacedErrorKeys = []propertySpec{
+	{key: CODE_KEY, replacedBy: TYPE_KEY},
+	{key: MESSAGE_KEY, replacedBy: TITLE_KEY},
+}
+
 // newErrorTable is for errors that are not built in, which must say everything.
-var newErrorTable = []propertySpec{
+var newErrorTable = slices.Concat([]propertySpec{
 	{key: STATUS_KEY, kind: INT_VALUE, required: true},
-	{key: CODE_KEY, kind: STRING_VALUE, required: true},
-	{key: MESSAGE_KEY, kind: TEXT_VALUE, required: true},
-}
+	{key: TYPE_KEY, kind: STRING_VALUE, required: true},
+	{key: TITLE_KEY, kind: TEXT_VALUE, required: true},
+}, replacedErrorKeys)
 
-// errorOverrideTable is for overrides of built-in errors, where every key is optional.
-var errorOverrideTable = []propertySpec{
+// errorOverrideTable is for overrides of built-in errors, which keep the built-in status.
+var errorOverrideTable = slices.Concat([]propertySpec{
 	{key: STATUS_KEY, kind: INT_VALUE},
-	{key: CODE_KEY, kind: STRING_VALUE},
-	{key: MESSAGE_KEY, kind: TEXT_VALUE},
-}
-
-// yieldTable lists what a yields line can override.
-var yieldTable = []propertySpec{
-	{key: MESSAGE_KEY, kind: TEXT_VALUE},
-	{key: CODE_KEY, kind: STRING_VALUE},
-}
+	{key: TYPE_KEY, kind: STRING_VALUE, required: true},
+	{key: TITLE_KEY, kind: TEXT_VALUE, required: true},
+}, replacedErrorKeys)
 
 // validationFieldTable lists the keys of a custom validation declaration.
 var validationFieldTable = []propertySpec{

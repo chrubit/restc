@@ -5,7 +5,7 @@ resource MessagesByIdMd {
     base: "/messages/{id}.md"
     require: ["messages.read"]
 
-    yields ErrNotFound { message: "There is no message with this identifier." }
+    yields ErrNotFound
 
     // Get the Markdown of a message
     get Get(GetMessageMarkdownRequest) returns (MessageMarkdown) {
@@ -20,7 +20,7 @@ resource MessagesByIdMd {
         tags: ["messages", "markdown"]
 
         yields ErrMessageArchived
-        yields ErrUnprocessableContent { message: "The greeting was rejected by moderation." }
+        yields ErrUnprocessableContent
     }
 }
 

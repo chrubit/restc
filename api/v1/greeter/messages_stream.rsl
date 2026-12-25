@@ -13,7 +13,7 @@ resource MessagesStream {
     get Subscribe(SubscribeMessagesRequest) returns (stream MessageEvent) {
         tags: ["messages", "streaming"]
 
-        yields ErrGone { message: "The events after that identifier are no longer kept." }
+        yields ErrGone
     }
 }
 

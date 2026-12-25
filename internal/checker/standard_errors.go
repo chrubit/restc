@@ -12,8 +12,8 @@ type builtinError struct {
 	name   string
 	status int
 
-	// message is the RFC 9110 reason phrase for the status.
-	message string
+	// title is the RFC 9110 reason phrase for the status.
+	title string
 }
 
 // builtinErrors has one entry for each standard 4xx and 5xx status.
@@ -61,10 +61,9 @@ var builtinErrors = []builtinError{
 	{"ErrNetworkAuthenticationRequired", 511, "Network Authentication Required"},
 }
 
-// code derives the error code from the name: ErrNotFound gives NOT_FOUND.
-func (e builtinError) code() string {
-	words := splitWords(strings.TrimPrefix(e.name, errorNamePrefix))
-	return strings.ToUpper(strings.Join(words, "_"))
+// typeToken derives the error type from the name: ErrNotFound gives not-found.
+func (e builtinError) typeToken() string {
+	return kebabCase(strings.TrimPrefix(e.name, errorNamePrefix))
 }
 
 // findBuiltinError returns the predefined error with this name, if any.

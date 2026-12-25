@@ -50,7 +50,7 @@ type nodeView struct {
 type blockView struct {
 	Properties []propertyView `json:"properties,omitempty"`
 	Uses       []settingsView `json:"uses,omitempty"`
-	Yields     []settingsView `json:"yields,omitempty"`
+	Yields     []nodeView     `json:"yields,omitempty"`
 }
 
 // fileView is one parsed file.
@@ -67,7 +67,7 @@ type serviceView struct {
 }
 
 // settingsView is a node that only names something and sets properties: a security scheme, an
-// error, a use line or a yields line.
+// error or a use line.
 type settingsView struct {
 	nodeView
 	Properties []propertyView `json:"properties,omitempty"`
@@ -216,7 +216,7 @@ func (viewer astViewer) block(block ast.Block) blockView {
 		view.Uses = append(view.Uses, viewer.settings(useNodeKind, use.Pos, use.Name, use.Doc, use.Properties))
 	}
 	for _, yield := range block.Yields {
-		view.Yields = append(view.Yields, viewer.settings(yieldNodeKind, yield.Pos, yield.Name, yield.Doc, yield.Properties))
+		view.Yields = append(view.Yields, viewer.node(yieldNodeKind, yield.Pos, yield.Name, yield.Doc))
 	}
 	return view
 }

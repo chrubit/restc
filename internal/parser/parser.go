@@ -18,7 +18,7 @@
 //	block        = "{" { member } "}"
 //	member       = property | use | yields
 //	use          = "use" IDENT [ properties ]
-//	yields       = "yields" IDENT [ properties ]
+//	yields       = "yields" IDENT
 //
 //	fields       = "{" { field } "}"
 //	field        = typeRef IDENT [ "!" ] [ properties ]

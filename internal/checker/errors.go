@@ -31,8 +31,8 @@ var (
 	// Args: name.
 	ErrEmptyUnion = newError("union has no members", "%q")
 
-	// Args: code, errorName, pos.
-	ErrDuplicateErrorCode = newError("error code is already used", "%q is used by %q at %s")
+	// Args: type, errorName, pos.
+	ErrDuplicateErrorType = newError("error type is already used", "%q is used by %q at %s")
 
 	// Args: name.
 	ErrUnknownName = newError("name is not declared", "%q")
@@ -76,6 +76,9 @@ var (
 	// Args: key, block.
 	ErrUnknownProperty = newError("property is not allowed here", "%q in %s")
 
+	// Args: key, block, replacement.
+	ErrReplacedProperty = newError("property is not allowed here", "%q in %s, use %q instead")
+
 	// Args: key, block.
 	ErrMissingProperty = newError("required property is missing", "%q in %s")
 
@@ -117,9 +120,6 @@ var (
 
 	// Args: error, builtinStatus, got.
 	ErrBuiltinStatusChanged = newError("built-in error status cannot change", "%q is %d, not %d")
-
-	// Args: value.
-	ErrInvalidErrorCode = newError("error code must be uppercase letters, digits and underscores", "%q")
 
 	// Args: value, allowed.
 	ErrUnknownSecurityType = newError("security type is not supported", "%q, expected one of %s")
@@ -272,6 +272,8 @@ const (
 	unknownValueDescription      = "a value"
 	accessExpectation            = "public or protected"
 	urlExpectation               = "an absolute URL"
+	uriSafeExpectation           = "a URI-safe string, without %q"
+	urnNamespaceStyle            = "2 to 32 letters, digits and hyphens to form a URN, or set error_base_uri"
 	emailExpectation             = "an email address"
 	errorStatusExpectation       = "a status from 400 to 599"
 	personalDefaultReason        = "it holds a personal document"

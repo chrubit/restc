@@ -5,7 +5,7 @@ resource MessagesByIdAttachments {
     base: "/messages/{id}/attachments"
     require: ["attachments.read"]
 
-    yields ErrNotFound { message: "There is no message with this identifier." }
+    yields ErrNotFound
 
     // List the attachments of a message
     get List(ListAttachmentsRequest) returns (Attachment[]) {
@@ -20,8 +20,8 @@ resource MessagesByIdAttachments {
         tags: ["attachments"]
 
         yields ErrMessageArchived
-        yields ErrContentTooLarge { message: "The file is larger than 10 MiB." }
-        yields ErrUnsupportedMediaType { message: "This type of file cannot be attached." }
+        yields ErrContentTooLarge
+        yields ErrUnsupportedMediaType
     }
 }
 

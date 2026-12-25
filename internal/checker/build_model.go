@@ -67,12 +67,17 @@ func valueTexts(values []ast.Value) []string {
 	return texts
 }
 
-// buildService fills in the service, with "/" as the default base.
+// buildService fills in the service, with its default base and error base URI.
 func (c *Checker) buildService(service *ast.Service) model.Service {
 	properties := service.Properties
 	base := textProperty(properties, BASE_KEY)
 	if base == "" {
 		base = pathSeparator
+	}
+
+	errorBaseURI := textProperty(properties, ERROR_BASE_URI_KEY)
+	if errorBaseURI == "" {
+		errorBaseURI = defaultErrorBaseURI(service.Name)
 	}
 
 	built := model.Service{
@@ -84,6 +89,8 @@ func (c *Checker) buildService(service *ast.Service) model.Service {
 		Terms:   textProperty(properties, TERMS_KEY),
 		Doc:     service.Doc,
 		Pos:     c.modelPosition(service.Pos),
+
+		ErrorBaseURI: errorBaseURI,
 	}
 	if email := textProperty(properties, CONTACT_EMAIL_KEY); email != "" {
 		built.Contact = &model.Contact{Email: email}
@@ -145,7 +152,7 @@ func (c *Checker) isYielded(errorName string) bool {
 func (c *Checker) buildError(name string) model.Error {
 	built := model.Error{Name: name}
 	if builtin, found := findBuiltinError(name); found {
-		built.Status, built.Code, built.Message = builtin.status, builtin.code(), builtin.message
+		built.Status, built.Type, built.Title = builtin.status, builtin.typeToken(), builtin.title
 		built.Builtin = true
 	}
 
@@ -156,8 +163,8 @@ func (c *Checker) buildError(name string) model.Error {
 	if status, err := strconv.Atoi(textProperty(declared.Properties, STATUS_KEY)); err == nil {
 		built.Status = status
 	}
-	overrideText(&built.Code, declared.Properties, CODE_KEY)
-	overrideText(&built.Message, declared.Properties, MESSAGE_KEY)
+	overrideText(&built.Type, declared.Properties, TYPE_KEY)
+	overrideText(&built.Title, declared.Properties, TITLE_KEY)
 	built.Doc = declared.Doc
 	position := c.modelPosition(declared.Pos)
 	built.Pos = &position
@@ -456,21 +463,18 @@ func (c *Checker) buildAccess(ref endpointRef) model.EffectiveAccess {
 	return built
 }
 
-// buildErrorUses lists the errors of an endpoint, with the overrides of its yields lines.
+// buildErrorUses lists the errors of an endpoint.
 func (c *Checker) buildErrorUses(ref endpointRef) []model.ErrorUse {
 	var uses []model.ErrorUse
 	for _, yield := range c.effectiveYields(ref) {
 		declared := c.buildError(yield.Name)
-		use := model.ErrorUse{
-			Error:   yield.Name,
-			Status:  declared.Status,
-			Code:    declared.Code,
-			Message: declared.Message,
-			Doc:     yield.Doc,
-		}
-		overrideText(&use.Code, yield.Properties, CODE_KEY)
-		overrideText(&use.Message, yield.Properties, MESSAGE_KEY)
-		uses = append(uses, use)
+		uses = append(uses, model.ErrorUse{
+			Error:  yield.Name,
+			Status: declared.Status,
+			Type:   declared.Type,
+			Title:  declared.Title,
+			Doc:    yield.Doc,
+		})
 	}
 	return uses
 }

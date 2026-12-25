@@ -32,7 +32,7 @@ func (c *Checker) CheckDeclarations(ctx context.Context) error {
 	c.checkEnumsNotEmpty()
 	c.checkUnionsNotEmpty()
 	c.checkEndpoints()
-	c.checkErrorCodesUnique()
+	c.checkErrorTypesUnique()
 	c.checkValidationNames()
 	return nil
 }
@@ -66,7 +66,7 @@ func (c *Checker) checkTopLevelName(declaration ast.Declaration) {
 // reservedAs says which built-in owns the name of the declaration, or "" when none does.
 // Overriding a built-in error under its exact name is allowed.
 func (c *Checker) reservedAs(declaration ast.Declaration) string {
-	name, _, _ := describeDeclaration(declaration)
+	name, kind, pos := describeDeclaration(declaration)
 	if isScalarSpelling(name) {
 		return builtinTypeDescription
 	}
@@ -75,7 +75,9 @@ func (c *Checker) reservedAs(declaration ast.Declaration) string {
 	if !owner.builtin || owner.declaration == declaration {
 		return ""
 	}
-	if owner.isUntouchedBuiltin() || owner.name != name {
+	// An override that comes later cannot be the first declaration of this one.
+	precedesOverride := kind != ERROR_SYMBOL && pos < owner.pos
+	if owner.isUntouchedBuiltin() || owner.name != name || precedesOverride {
 		return builtinErrorDescription
 	}
 	return ""

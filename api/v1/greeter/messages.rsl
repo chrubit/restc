@@ -22,8 +22,8 @@ resource Messages {
 
         use RateLimit { requests_per_minute: 60 }
 
-        yields ErrConflict { message: "The idempotency key was used with different content." }
-        yields ErrUnprocessableContent { message: "The greeting was rejected by moderation." }
+        yields ErrConflict
+        yields ErrUnprocessableContent
     }
 
     // Import messages
@@ -34,7 +34,7 @@ resource Messages {
         require: ["messages.write"]
         tags: ["messages", "bulk"]
 
-        yields ErrContentTooLarge { message: "The import holds too much data." }
+        yields ErrContentTooLarge
     }
 
     // Count messages

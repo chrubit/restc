@@ -31,20 +31,12 @@ func (c *Checker) checkErrorDeclaration(declared *ast.Error) {
 	block := describe("error", declared.Name)
 	accepted := c.checkTable(declared.Pos, block, declared.Properties, table)
 
-	c.checkCodeShape(accepted)
+	c.checkURISafe(accepted, TYPE_KEY)
 	if isOverride {
 		c.checkBuiltinStatus(accepted, builtin)
 		return
 	}
 	c.checkStatusRange(accepted)
-}
-
-// checkCodeShape requires codes written like NOT_FOUND.
-func (c *Checker) checkCodeShape(accepted map[string]ast.Property) {
-	code, found := accepted[CODE_KEY]
-	if found && !isErrorCode(code.Value) {
-		c.report(code.Value.Pos, ErrInvalidErrorCode, code.Value.Text)
-	}
 }
 
 // checkStatusRange keeps the status within 400 to 599.
@@ -76,14 +68,4 @@ func (c *Checker) writtenStatus(accepted map[string]ast.Property) (int, ast.Valu
 		return 0, ast.Value{}, false
 	}
 	return status, property.Value, true
-}
-
-// checkYieldProperties checks the overrides on yields lines. Their codes may repeat.
-func (c *Checker) checkYieldProperties() {
-	for _, block := range c.program.blocks() {
-		for _, yield := range block.Yields {
-			accepted := c.checkTable(yield.Pos, describe("yields", yield.Name), yield.Properties, yieldTable)
-			c.checkCodeShape(accepted)
-		}
-	}
 }

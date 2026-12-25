@@ -111,11 +111,11 @@ func (p *parser) parseEnum(keyword token.Token) *ast.Enum {
 	}
 }
 
-// parseError parses error ErrName { status: 404 ... }. An error is always
+// parseError parses error ErrName { type: "..." ... }. An error is always
 // named, so a number where the name belongs gets a message that says so.
 func (p *parser) parseError(keyword token.Token) *ast.Error {
 	if p.at(token.INT) {
-		p.fail(p.peek().Pos, "%s needs a name, such as %s ErrNotFound { status: 404 }",
+		p.fail(p.peek().Pos, "%s needs a name, such as %s ErrUserNotFound { ... }",
 			errorKeyword, errorKeyword)
 	}
 	name := p.expect(token.IDENT)

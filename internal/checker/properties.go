@@ -4,6 +4,7 @@ package checker
 
 import (
 	"context"
+	"fmt"
 	"net/mail"
 	"net/url"
 	"regexp"
@@ -12,8 +13,10 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/chrubit/restc/internal/ast"
+	"github.com/chrubit/restc/internal/token"
 )
 
 // Limits and fixed values of block properties.
@@ -33,11 +36,12 @@ const (
 	maxPortNumber = 65535
 )
 
-// The shapes of the restc and host values.
+// The shapes of the restc and host values, and of a URN namespace.
 var (
 	restcVersionPattern = regexp.MustCompile(`^(\d+)\.(\d+)$`)
 	hostPattern         = regexp.MustCompile(
 		`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*(:(\d+))?$`)
+	urnNamespacePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]{0,30}[A-Za-z0-9]$`)
 )
 
 // accessValues are the accepted values of access.
@@ -55,7 +59,6 @@ func (c *Checker) CheckProperties(ctx context.Context) error {
 	c.checkResourceProperties()
 	c.checkEndpointProperties()
 	c.checkErrorProperties()
-	c.checkYieldProperties()
 	c.checkMiddlewareParams()
 	c.checkUseProperties()
 	c.checkValidationFieldProperties()
@@ -75,6 +78,8 @@ func (c *Checker) checkServiceProperties() {
 		c.checkRestcVersion(accepted)
 		c.checkHost(accepted)
 		c.checkServiceBase(accepted)
+		c.checkURISafe(accepted, ERROR_BASE_URI_KEY)
+		c.checkDefaultErrorBaseURI(service)
 		c.checkURL(accepted, TERMS_KEY)
 		c.checkURL(accepted, LICENSE_URL_KEY)
 		c.checkURL(accepted, EXTERNAL_DOCS_URL_KEY)
@@ -184,6 +189,48 @@ func (c *Checker) checkURL(accepted map[string]ast.Property, key string) {
 func isAbsoluteURL(text string) bool {
 	parsed, err := url.ParseRequestURI(text)
 	return err == nil && parsed.Scheme != "" && parsed.Host != ""
+}
+
+// checkURISafe requires a URI-safe string, when the key is set, and reports it at the first
+// character that is not.
+func (c *Checker) checkURISafe(accepted map[string]ast.Property, key string) {
+	property, found := accepted[key]
+	if !found {
+		return
+	}
+	text := property.Value.Text
+	offset, safe := scanURISafe(text)
+	if safe {
+		return
+	}
+
+	pos := property.Value.Pos
+	if text != "" {
+		pos += token.Pos(len(stringQuote) + offset)
+	}
+	c.report(pos, ErrPropertyValueInvalid, text, key, describeURISafeExpectation(text[offset:]))
+}
+
+// describeURISafeExpectation names the character that starts the unsafe rest of a string.
+func describeURISafeExpectation(rest string) string {
+	if rest == "" {
+		return nonEmptyStringExpectation
+	}
+	first, _ := utf8.DecodeRuneInString(rest)
+	return fmt.Sprintf(uriSafeExpectation, string(first))
+}
+
+// checkDefaultErrorBaseURI requires a service name that the default URN can be built from.
+func (c *Checker) checkDefaultErrorBaseURI(service *ast.Service) {
+	written := findProperty(service.Properties, ERROR_BASE_URI_KEY) != nil
+	if !written && !urnNamespacePattern.MatchString(kebabCase(service.Name)) {
+		c.report(service.Pos, ErrInvalidNameStyle, service.Name, urnNamespaceStyle)
+	}
+}
+
+// defaultErrorBaseURI is the base of the error types when the service sets none.
+func defaultErrorBaseURI(serviceName string) string {
+	return "urn:" + kebabCase(serviceName) + ":error:"
 }
 
 // checkContactEmail requires a bare address, without a display name.

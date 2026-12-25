@@ -70,7 +70,11 @@ type Enum struct {
 
 // Error is a named, reusable failure that blocks can yield:
 //
-//	error ErrUserNotFound { status: 404 }.
+//	error ErrUserNotFound {
+//		status: 404
+//		type: "user-not-found"
+//		title: "User not found"
+//	}
 type Error struct {
 	Pos        token.Pos
 	Name       string
@@ -130,11 +134,10 @@ type Use struct {
 
 // Yield declares an error a block can return:
 //
-//	yields ErrNotFound { message: "..." }.
+//	yields ErrNotFound
 type Yield struct {
-	Pos        token.Pos
-	Name       string
-	Properties []Property
+	Pos  token.Pos
+	Name string
 	Documented
 }
 

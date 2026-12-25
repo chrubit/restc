@@ -16,12 +16,21 @@ import (
 // stringQuote delimits a string in the source.
 const stringQuote = `"`
 
-// errorCodePattern is the shape of an error code.
-var errorCodePattern = regexp.MustCompile(`^[A-Z0-9]+(_[A-Z0-9]+)*$`)
+// uriSafePrefixPattern matches the leading unreserved characters, reserved characters and
+// percent escapes of RFC 3986.
+var uriSafePrefixPattern = regexp.MustCompile(`^(?:[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*`)
 
-// isErrorCode reports a quoted string shaped like an error code.
-func isErrorCode(value ast.Value) bool {
-	return !value.IsList && value.Kind == token.STRING && errorCodePattern.MatchString(value.Text)
+// scanURISafe reports whether text is not empty and made only of what a URI may hold. When
+// it is not, offset is the byte where the first other character starts.
+func scanURISafe(text string) (offset int, safe bool) {
+	offset = len(uriSafePrefixPattern.FindString(text))
+	return offset, text != "" && offset == len(text)
+}
+
+// isErrorType reports a quoted string that can serve as an error type.
+func isErrorType(value ast.Value) bool {
+	_, safe := scanURISafe(value.Text)
+	return !value.IsList && value.Kind == token.STRING && safe
 }
 
 // isIdent reports a single unquoted word.

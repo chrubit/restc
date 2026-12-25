@@ -14,7 +14,7 @@ resource Sessions {
 
         use LoginThrottle { max_attempts: 5 }
 
-        yields ErrUnauthorized { message: "The user name or password is wrong." }
+        yields ErrUnauthorized
         yields ErrAccountLocked
     }
 
@@ -78,8 +78,8 @@ middleware LoginThrottle {
 // The account is locked after too many failed sign-ins.
 error ErrAccountLocked {
     status: 423
-    code: "SESSION_ACCOUNT_LOCKED"
-    message: "The account is locked. Try again later."
+    type: "session-account-locked"
+    title: "The account is locked. Try again later."
 }
 
 // Which session to end.

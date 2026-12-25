@@ -152,6 +152,11 @@ func collisionKey(name string) string {
 	return strings.Join(splitWords(name), "_")
 }
 
+// kebabCase joins the words of a name with hyphens: UserAdmin gives user-admin.
+func kebabCase(name string) string {
+	return strings.Join(splitWords(name), "-")
+}
+
 // splitWords splits a name at underscores and capitals into lower-case words.
 func splitWords(name string) []string {
 	var words []string

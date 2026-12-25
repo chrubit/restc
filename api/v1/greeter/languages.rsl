@@ -21,7 +21,7 @@ resource Languages {
         require: ["languages.write"]
         tags: ["languages", "administration"]
 
-        yields ErrForbidden { message: "You are not allowed to change the languages." }
+        yields ErrForbidden
     }
 }
 

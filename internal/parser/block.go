@@ -56,9 +56,8 @@ func (p *parser) parseUse() ast.Use {
 	}
 }
 
-// parseYield parses yields ErrName [ { message: "..." } ]. Errors are always
-// named, never numbered, so a status where the name belongs gets a message
-// that says so.
+// parseYield parses yields ErrName. Errors are always named, never numbered,
+// so a status where the name belongs gets a message that says so.
 func (p *parser) parseYield() ast.Yield {
 	keyword := p.next()
 	if p.at(token.INT) {
@@ -66,15 +65,13 @@ func (p *parser) parseYield() ast.Yield {
 			yieldsKeyword, yieldsKeyword)
 	}
 	name := p.expect(token.IDENT)
-
-	var properties []ast.Property
 	if p.at(token.LBRACE) {
-		properties = p.parseProperties()
+		p.fail(p.peek().Pos, "%s takes only an error name: errors are declared at top level only",
+			yieldsKeyword)
 	}
 	return ast.Yield{
 		Pos:        keyword.Pos,
 		Documented: p.docAt(keyword.Pos),
 		Name:       name.Text,
-		Properties: properties,
 	}
 }

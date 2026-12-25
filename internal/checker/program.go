@@ -112,14 +112,11 @@ func (p *program) propertyLists() [][]ast.Property {
 	return lists
 }
 
-// appendBlockLists adds the lists of a block and of its use and yields lines.
+// appendBlockLists adds the lists of a block and of its use lines.
 func appendBlockLists(lists [][]ast.Property, block *ast.Block) [][]ast.Property {
 	lists = append(lists, block.Properties)
 	for _, use := range block.Uses {
 		lists = append(lists, use.Properties)
-	}
-	for _, yield := range block.Yields {
-		lists = append(lists, yield.Properties)
 	}
 	return lists
 }

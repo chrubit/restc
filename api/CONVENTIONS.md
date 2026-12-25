@@ -53,8 +53,8 @@ them is still valid. [v1/greeter](v1/greeter/) follows all of them and is the re
 
 ## Errors and deprecation
 
-- Prefer a built-in error with a `message` at the site. Declare a new error only when clients
-  need its own code, prefixed by its domain (`MESSAGE_ARCHIVED`).
+- Prefer a built-in error. Declare a new error only when clients need its own `type`,
+  prefixed by its domain (`message-archived`).
 - Deprecate with `deprecated`, `sunset` and `replacement` together.
 
 ## Validations

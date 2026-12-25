@@ -34,6 +34,10 @@ func (c *Checker) checkTable(
 			c.report(property.Pos, ErrUnknownProperty, property.Key, block)
 			continue
 		}
+		if spec.replacedBy != "" {
+			c.report(property.Pos, ErrReplacedProperty, property.Key, block, spec.replacedBy)
+			continue
+		}
 		if c.checkValueKind(property, spec.kind) {
 			accepted[property.Key] = property
 		}
@@ -51,15 +55,24 @@ func findSpec(table []propertySpec, key string) (propertySpec, bool) {
 	return table[index], true
 }
 
-// checkRequiredProperties reports required keys that are not written at all.
+// checkRequiredProperties reports required keys that are not written at all, not even under
+// the key they replace.
 func (c *Checker) checkRequiredProperties(
 	owner token.Pos, block string, properties []ast.Property, table []propertySpec,
 ) {
 	for _, spec := range table {
-		if spec.required && findProperty(properties, spec.key) == nil {
+		if spec.required && findProperty(properties, spec.key) == nil && !isWrittenAsReplaced(properties, table, spec.key) {
 			c.report(owner, ErrMissingProperty, spec.key, block)
 		}
 	}
+}
+
+// isWrittenAsReplaced reports a block that sets a key under the one it replaces, which is
+// already reported.
+func isWrittenAsReplaced(properties []ast.Property, table []propertySpec, key string) bool {
+	return slices.ContainsFunc(table, func(spec propertySpec) bool {
+		return spec.replacedBy == key && findProperty(properties, spec.key) != nil
+	})
 }
 
 // checkValueKind reports a value of the wrong shape and returns false for it.

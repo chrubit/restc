@@ -5,7 +5,7 @@ resource MessagesById {
     base: "/messages/{id}"
     require: ["messages.read"]
 
-    yields ErrNotFound { message: "There is no message with this identifier." }
+    yields ErrNotFound
 
     // Get a message
     get Get(GetMessageRequest) returns (Message) {
@@ -21,8 +21,8 @@ resource MessagesById {
         tags: ["messages"]
 
         yields ErrMessageArchived
-        yields ErrPreconditionFailed { message: "The message changed since you read it." }
-        yields ErrUnprocessableContent { message: "The greeting was rejected by moderation." }
+        yields ErrPreconditionFailed
+        yields ErrUnprocessableContent
     }
 
     // Delete a message
@@ -32,7 +32,7 @@ resource MessagesById {
         require: ["messages.delete"]
         tags: ["messages"]
 
-        yields ErrPreconditionFailed { message: "The message changed since you read it." }
+        yields ErrPreconditionFailed
     }
 
     // Archive a message
@@ -51,7 +51,7 @@ resource MessagesById {
         require: ["messages.write"]
         tags: ["messages", "archive"]
 
-        yields ErrConflict { message: "The message is not archived." }
+        yields ErrConflict
     }
 
     // Translate a message
@@ -61,7 +61,7 @@ resource MessagesById {
         tags: ["messages", "translation"]
 
         yields ErrMessageArchived
-        yields ErrServiceUnavailable { message: "Translation is temporarily unavailable." }
+        yields ErrServiceUnavailable
     }
 
     // Preview a message

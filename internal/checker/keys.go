@@ -11,6 +11,7 @@ const (
 	CONTACT_EMAIL_KEY       = "contact_email"
 	DEFAULT_KEY             = "default"
 	DEPRECATED_KEY          = "deprecated"
+	ERROR_BASE_URI_KEY      = "error_base_uri"
 	EXAMPLE_KEY             = "example"
 	EXTERNAL_DOCS_TITLE_KEY = "external_docs_title"
 	EXTERNAL_DOCS_URL_KEY   = "external_docs_url"

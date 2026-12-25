@@ -4,7 +4,7 @@
 resource Health {
     base: "/health"
 
-    yields ErrServiceUnavailable { message: "The service cannot take requests right now." }
+    yields ErrServiceUnavailable
 
     // Check the service
     //

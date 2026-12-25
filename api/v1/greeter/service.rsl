@@ -21,7 +21,7 @@ service Greeter {
     use RateLimit { requests_per_minute: 600 }
     use RequestLogging { redacted_headers: ["authorization", "cookie", "x-api-key"] }
 
-    yields ErrBadRequest { message: "The request is malformed or a value is not allowed." }
-    yields ErrUnauthorized { message: "The credentials are missing or no longer valid." }
+    yields ErrBadRequest
+    yields ErrUnauthorized
     yields ErrTooManyRequests
 }

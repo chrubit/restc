@@ -75,6 +75,10 @@ type Service struct {
 	// Base prefixes every resource path. It is always set, "/" by default.
 	Base string `json:"base,omitempty"`
 
+	// ErrorBaseURI is always set, urn:<service in kebab-case>:error: by default. The full type
+	// of an error is this followed by its Type, with nothing in between.
+	ErrorBaseURI string `json:"error_base_uri"`
+
 	// Terms is the URL of the terms of service.
 	Terms string `json:"terms,omitempty"`
 
@@ -115,10 +119,11 @@ type SecurityScheme struct {
 type Error struct {
 	Name string `json:"name"`
 
-	// Status, Code and Message are always set.
-	Status  int    `json:"status"`
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	// Status, Type and Title are always set. Type is the token that follows
+	// Service.ErrorBaseURI in the full type.
+	Status int    `json:"status"`
+	Type   string `json:"type"`
+	Title  string `json:"title"`
 
 	// Builtin marks a predefined error, whether or not the program overrides it.
 	Builtin bool `json:"builtin,omitempty"`
@@ -313,13 +318,12 @@ type EffectiveAccess struct {
 	Require []string `json:"require,omitempty"`
 }
 
-// ErrorUse is an error as one endpoint returns it. Use its values rather than the ones in
-// Model.Errors, because a yields line can override the code and message.
+// ErrorUse is an error as one endpoint returns it.
 type ErrorUse struct {
-	Error   string `json:"error"`
-	Status  int    `json:"status"`
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Error  string `json:"error"`
+	Status int    `json:"status"`
+	Type   string `json:"type"`
+	Title  string `json:"title"`
 
 	// Doc is the comment above the yields line that applies.
 	Doc string `json:"doc,omitempty"`
