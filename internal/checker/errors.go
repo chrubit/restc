@@ -299,6 +299,7 @@ const (
 	singleCharacterProblem       = "expected exactly one character"
 	formatNameProblem            = "unknown format %s"
 	trueArgumentProblem          = "expected true"
+	collidingMemberDescription   = "%s as %q: the two would be indistinguishable in generated code for some languages"
 )
 
 // symbolKindDescriptions names each kind of symbol as it reads inside a message.

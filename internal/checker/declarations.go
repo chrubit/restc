@@ -4,6 +4,7 @@ package checker
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"strings"
 
@@ -148,11 +149,22 @@ func fieldNames(fields []ast.Field) []namedPosition {
 	return names
 }
 
-// checkEnumMembersUnique rejects repeated values within one enum.
+// checkEnumMembersUnique rejects values of one enum that differ only in underscores or
+// capitals: V_2 and V2 are one identifier in some generated languages.
 func (c *Checker) checkEnumMembersUnique() {
 	for _, enum := range c.program.enums {
-		c.checkNamesUnique(memberNames(enum))
+		c.checkNamesDistinct(memberNames(enum), enumMemberKey, c.describeCollidingMember)
 	}
+}
+
+// enumMemberKey ignores where the words split, which not every naming convention keeps.
+func enumMemberKey(name string) string {
+	return strings.ToLower(strings.ReplaceAll(name, "_", ""))
+}
+
+// describeCollidingMember says where the earlier member is and why the two collide.
+func (c *Checker) describeCollidingMember(first namedPosition) any {
+	return fmt.Sprintf(collidingMemberDescription, c.positionOf(first.pos), first.name)
 }
 
 // memberNames pairs each enum value with its position.
@@ -167,15 +179,28 @@ func memberNames(enum *ast.Enum) []namedPosition {
 // checkNamesUnique reports names that repeat in one scope and returns where the repeats are,
 // so later rules can skip them.
 func (c *Checker) checkNamesUnique(names []namedPosition) map[token.Pos]bool {
-	firstByKey := map[string]token.Pos{}
+	return c.checkNamesDistinct(names, collisionKey, c.describeFirstName)
+}
+
+// describeFirstName says where the earlier name is.
+func (c *Checker) describeFirstName(first namedPosition) any {
+	return c.positionOf(first.pos)
+}
+
+// checkNamesDistinct is checkNamesUnique for a scope with its own idea of which names are
+// the same.
+func (c *Checker) checkNamesDistinct(
+	names []namedPosition, keyOf func(string) string, describeFirst func(namedPosition) any,
+) map[token.Pos]bool {
+	firstByKey := map[string]namedPosition{}
 	duplicates := map[token.Pos]bool{}
 	for _, named := range names {
-		first, taken := firstByKey[collisionKey(named.name)]
+		first, taken := firstByKey[keyOf(named.name)]
 		if !taken {
-			firstByKey[collisionKey(named.name)] = named.pos
+			firstByKey[keyOf(named.name)] = named
 			continue
 		}
-		c.report(named.pos, ErrDuplicateName, named.name, c.positionOf(first))
+		c.report(named.pos, ErrDuplicateName, named.name, describeFirst(first))
 		duplicates[named.pos] = true
 	}
 	return duplicates
