@@ -94,7 +94,7 @@ type Service struct {
 type SecurityScheme struct {
 	Name string `json:"name"`
 
-	// Type is cookie, apikey, bearer, basic or mtls.
+	// Type is cookie, apikey, bearer or basic.
 	Type string `json:"type"`
 
 	// WireName is the cookie or key name. Always set for cookie and apikey, never otherwise.

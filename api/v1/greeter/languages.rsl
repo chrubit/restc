@@ -17,7 +17,7 @@ resource Languages {
     // Swaps the whole set of enabled languages. Languages left out are disabled, and existing
     // messages in them stay readable.
     put Replace(ReplaceLanguagesRequest) returns (Language[]) {
-        schema: [AccessToken, ClientCertificate]
+        schema: [AccessToken]
         require: ["languages.write"]
         tags: ["languages", "administration"]
 

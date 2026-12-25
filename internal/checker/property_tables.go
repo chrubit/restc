@@ -79,11 +79,10 @@ const (
 	APIKEY_SECURITY = "apikey"
 	BEARER_SECURITY = "bearer"
 	BASIC_SECURITY  = "basic"
-	MTLS_SECURITY   = "mtls"
 )
 
 // securityTypes lists every supported security type.
-var securityTypes = []string{COOKIE_SECURITY, APIKEY_SECURITY, BEARER_SECURITY, BASIC_SECURITY, MTLS_SECURITY}
+var securityTypes = []string{COOKIE_SECURITY, APIKEY_SECURITY, BEARER_SECURITY, BASIC_SECURITY}
 
 // securityTypeSpec is the type key, which every security block needs.
 var securityTypeSpec = propertySpec{key: TYPE_KEY, kind: IDENT_VALUE, required: true}
@@ -102,7 +101,6 @@ var securityTables = map[string][]propertySpec{
 		{key: SCOPES_KEY, kind: STRING_LIST_VALUE},
 	},
 	BASIC_SECURITY: {securityTypeSpec, {key: REALM_KEY, kind: TEXT_VALUE}},
-	MTLS_SECURITY:  {securityTypeSpec},
 }
 
 // unknownSecurityTable accepts every security key when the type is missing or unknown,

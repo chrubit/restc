@@ -18,7 +18,7 @@ resource Health {
     //
     // Reports the state of each dependency, for operators.
     get action Diagnose() returns (HealthReport) {
-        schema: [OperatorPassword, ClientCertificate]
+        schema: [OperatorPassword]
         tags: ["health", "administration"]
     }
 

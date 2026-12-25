@@ -41,10 +41,3 @@ security OperatorPassword {
     type: basic
     realm: "Greeter operations"
 }
-
-// Client certificate
-//
-// Mutual TLS, for trusted internal services. The certificate is issued by the operators.
-security ClientCertificate {
-    type: mtls
-}
