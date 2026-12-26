@@ -185,7 +185,11 @@ func (c *Checker) checkQueryListSeparator(field *ast.Field, separator *ast.Prope
 func (c *Checker) checkWireName(field *ast.Field) {
 	name := findProperty(field.Properties, NAME_KEY)
 	via := c.program.values.via[field]
-	if name == nil || via == "" {
+	if name == nil {
+		c.checkDefaultHeaderName(field)
+		return
+	}
+	if via == "" {
 		return
 	}
 	if via != HEADER_VIA && via != COOKIE_VIA {
@@ -193,4 +197,22 @@ func (c *Checker) checkWireName(field *ast.Field) {
 		return
 	}
 	c.checkValueKind(*name, TEXT_VALUE)
+}
+
+// checkDefaultHeaderName warns when a field name that becomes a header name has an
+// underscore, since many proxies and servers drop such headers.
+func (c *Checker) checkDefaultHeaderName(field *ast.Field) {
+	if c.program.values.via[field] == HEADER_VIA && strings.Contains(field.Name, "_") {
+		c.report(field.Pos, WarnUnderscoreHeaderName, field.Name, suggestedHeaderName(field.Name))
+	}
+}
+
+// suggestedHeaderName writes a field name as headers are usually written: retry_after gives
+// Retry-After.
+func suggestedHeaderName(fieldName string) string {
+	words := splitWords(fieldName)
+	for index, word := range words {
+		words[index] = strings.ToUpper(word[:1]) + word[1:]
+	}
+	return strings.Join(words, "-")
 }

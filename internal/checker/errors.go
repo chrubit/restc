@@ -252,6 +252,9 @@ var (
 	// Args: field, cookie, scheme.
 	WarnExposedCredentialCookie = newWarning("credential cookie should be http_only and secure", "field %q sets cookie %q of security scheme %q")
 
+	// Args: field, suggestedName.
+	WarnUnderscoreHeaderName = newWarning("header name contains an underscore", "field %q: set name explicitly, for example name: %q")
+
 	// Args: description of the declaration.
 	WarnUnusedDeclaration = newWarning("declaration is never used", "%s")
 )
