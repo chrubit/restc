@@ -215,7 +215,7 @@ type Message struct {
 	Pos    Position `json:"pos"`
 }
 
-// Union is a value that is exactly one of its members.
+// Union is a value that is exactly one of its members. Each member is a different message.
 type Union struct {
 	Name    string   `json:"name"`
 	Members []Field  `json:"members,omitempty"`

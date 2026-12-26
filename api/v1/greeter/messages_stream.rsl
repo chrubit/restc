@@ -31,11 +31,17 @@ union MessageEvent {
     // A new message became visible.
     Message created
     // A message was edited, archived or restored.
-    Message updated
+    UpdatedMessage updated
     // A message was deleted.
     RemovedMessage removed
     // Sign that the connection is alive.
     Heartbeat heartbeat
+}
+
+// A message that was edited, archived or restored.
+message UpdatedMessage {
+    // The message as it is now.
+    Message data
 }
 
 // Notice that a message no longer exists.

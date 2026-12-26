@@ -160,6 +160,12 @@ var (
 	// Args: member.
 	ErrUnionMemberRequired = newError("union member cannot be required", "member %q")
 
+	// Args: member, kind.
+	ErrUnionMemberType = newError("union member must be a message", "member %q is %s")
+
+	// Args: message, firstDeclaredAt.
+	ErrRepeatedUnionMember = newError("message is already a member of this union", "%q, first used at %s")
+
 	// Args: field.
 	ErrMiddlewareFieldRequired = newError("middleware field cannot be required", "field %q")
 
@@ -301,6 +307,15 @@ const (
 	trueArgumentProblem          = "expected true"
 	collidingMemberDescription   = "%s as %q: the two would be indistinguishable in generated code for some languages"
 )
+
+// typeKindDescriptions names each shape of type that a union member cannot have.
+var typeKindDescriptions = map[typeKind]string{
+	SCALAR_KIND: "a scalar",
+	ENUM_KIND:   "an enum",
+	UNION_KIND:  "a union",
+	LIST_KIND:   listDescription,
+	MAP_KIND:    "a map",
+}
 
 // symbolKindDescriptions names each kind of symbol as it reads inside a message.
 var symbolKindDescriptions = [...]string{

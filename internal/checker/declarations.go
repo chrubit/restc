@@ -122,13 +122,42 @@ func (c *Checker) startOfProgram() token.Pos {
 	return startOfFirstFile
 }
 
-// checkFieldNamesUnique rejects repeated fields within one declaration.
+// checkFieldNamesUnique rejects repeated fields within one declaration, and for a union also
+// repeated messages.
 func (c *Checker) checkFieldNamesUnique() {
 	declarations := slices.Concat(c.program.messages, c.program.unions, c.program.middlewares)
 	for _, declaration := range declarations {
 		c.checkNamesUnique(fieldNames(declaration.Fields))
+		if declaration.Kind == ast.UNION {
+			c.checkMemberMessagesUnique(declaration)
+		}
 	}
 	c.checkNamesUnique(c.validationKeys())
+}
+
+// checkMemberMessagesUnique rejects a message that is a member of one union twice.
+func (c *Checker) checkMemberMessagesUnique(union *ast.Message) {
+	firstByMessage := map[string]token.Pos{}
+	for _, member := range union.Fields {
+		if !c.namesMessage(member.Type) {
+			continue
+		}
+		first, taken := firstByMessage[member.Type.Name]
+		if !taken {
+			firstByMessage[member.Type.Name] = member.Pos
+			continue
+		}
+		c.report(member.Pos, ErrRepeatedUnionMember, member.Type.Name, c.positionOf(first))
+	}
+}
+
+// namesMessage reports a type that is one message, not a list or map of them.
+func (c *Checker) namesMessage(reference ast.TypeRef) bool {
+	if reference.IsList || reference.Map != nil {
+		return false
+	}
+	found := c.symbols.find(reference.Name)
+	return found != nil && found.kind == MESSAGE_SYMBOL
 }
 
 // validationKeys lists the name of every custom validation.

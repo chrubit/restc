@@ -56,10 +56,21 @@ func (c *Checker) checkMessageField(field *ast.Field) {
 // checkUnionMember applies the smaller set of rules for union members.
 func (c *Checker) checkUnionMember(member *ast.Field) {
 	c.program.values.via[member] = BODY_VIA
+	c.checkMemberIsMessage(member)
 	c.checkMemberNotRequired(member)
 	c.checkKeysForbiddenInUnion(member)
 	c.checkFieldValidations(member)
 	c.checkExample(member)
+}
+
+// checkMemberIsMessage also drops a rejected type, so no later rule builds on it.
+func (c *Checker) checkMemberIsMessage(member *ast.Field) {
+	resolved := c.program.links.fieldTypes[member]
+	if resolved == nil || resolved.kind == MESSAGE_KIND {
+		return
+	}
+	c.report(member.Type.Pos, ErrUnionMemberType, member.Name, typeKindDescriptions[resolved.kind])
+	delete(c.program.links.fieldTypes, member)
 }
 
 // checkMemberNotRequired rejects "!", since only one member is present at a time.
