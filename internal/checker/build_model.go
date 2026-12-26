@@ -375,7 +375,7 @@ func (c *Checker) buildResources() []model.Resource {
 		path, _ := c.fullPath(resource)
 		var endpoints []model.Endpoint
 		for index := range resource.Endpoints {
-			endpoints = append(endpoints, c.buildEndpoint(endpointRef{resource, &resource.Endpoints[index]}, path))
+			endpoints = append(endpoints, c.buildEndpoint(endpointRef{resource, &resource.Endpoints[index]}))
 		}
 		resources = append(resources, model.Resource{
 			Name:      resource.Name,
@@ -389,8 +389,9 @@ func (c *Checker) buildResources() []model.Resource {
 }
 
 // buildEndpoint converts an endpoint with everything it inherits.
-func (c *Checker) buildEndpoint(ref endpointRef, path []pathElement) model.Endpoint {
+func (c *Checker) buildEndpoint(ref endpointRef) model.Endpoint {
 	endpoint := ref.endpoint
+	path, _ := c.endpointFullPath(ref)
 	built := model.Endpoint{
 		Name:        endpoint.Name,
 		Method:      endpoint.Method,

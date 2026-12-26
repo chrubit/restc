@@ -23,7 +23,7 @@ var (
 	ErrDuplicateProperty = newError("property is repeated", "%q, first set at %s")
 
 	// Args: method, name, otherName, otherPos.
-	ErrDuplicateMethod = newError("resource already has an endpoint for this method", "%s %q duplicates %q at %s")
+	ErrDuplicateMethod = newError("resource already has an endpoint for this path and method", "%s %q duplicates %q at %s")
 
 	// Args: name.
 	ErrEmptyEnum = newError("enum has no members", "%q")
@@ -237,6 +237,9 @@ var (
 
 	// Args: resource, other, pos.
 	ErrDuplicateRoute = newError("path is already used by another resource", "resource %q uses the same path as %q at %s")
+
+	// Args: resource, path, other, otherPath, pos.
+	ErrOverlappingResourcePaths = newError("resource paths overlap", "resource %q at %q overlaps %q at %q, declared at %s")
 
 	// Args: level, path, name, otherName, pos.
 	ErrConflictingDynamicElement = newError("path level already has a different dynamic element", "level %d of %q has {%s}, already {%s} at %s")

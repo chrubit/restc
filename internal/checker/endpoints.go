@@ -67,7 +67,7 @@ func (c *Checker) firstBodyPart(endpoint *ast.Endpoint, request *resolvedType) (
 // checkPathParamBinding matches placeholders with path fields on every endpoint.
 func (c *Checker) checkPathParamBinding() {
 	for _, ref := range c.program.endpoints() {
-		if path, valid := c.fullPath(ref.resource); valid {
+		if path, valid := c.endpointFullPath(ref); valid {
 			c.checkEndpointParams(ref.endpoint, path)
 		}
 	}
@@ -150,12 +150,10 @@ type paramType struct {
 
 // checkPathParamTypes requires one type for a placeholder shared by several endpoints, since a
 // router reads it once. The first endpoint in source order sets it.
-func (c *Checker) checkPathParamTypes(routed []routedResource) {
+func (c *Checker) checkPathParamTypes(routed []routedEndpoint) {
 	fixed := map[*dynamicChild]paramType{}
 	for _, route := range routed {
-		for index := range route.resource.Endpoints {
-			c.checkEndpointParamTypes(&route.resource.Endpoints[index], route.params, fixed)
-		}
+		c.checkEndpointParamTypes(route.endpoint, route.params, fixed)
 	}
 }
 

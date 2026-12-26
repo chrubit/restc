@@ -12,12 +12,10 @@ them is still valid. [v1/greeter](v1/greeter/) follows all of them and is the re
 - One resource per file, named after the resource in snake_case.
 - A resource name mirrors its `base`:
 
-  | Base                         | Resource                  |
-  | ---------------------------- | ------------------------- |
-  | `/messages`                  | `Messages`                |
-  | `/messages/{id}`             | `MessagesById`            |
-  | `/messages/{id}.md`          | `MessagesByIdMd`          |
-  | `/messages/{id}/attachments` | `MessagesByIdAttachments` |
+  | Base        | Resource    |
+  | ----------- | ----------- |
+  | `/messages` | `Messages`  |
+  | `/sessions` | `Sessions`  |
 
 - `security.rsl`, `middlewares.rsl`, `validations.rsl` and `errors.rsl` hold what the whole
   service shares. `errors.rsl` also holds every override of a built-in error.
@@ -25,6 +23,13 @@ them is still valid. [v1/greeter](v1/greeter/) follows all of them and is the re
   A type used by a second resource moves to `types.rsl`.
 - A resource file that grows too big can be split with the suffixes `_types`, `_errors` and
   `_middlewares`. Do not name a resource so that its file looks like one.
+
+## Paths
+
+- A relationship view reachable under a parent, such as the attachments of a message, may live
+  in the parent's resource. A canonical resource with its own top-level path gets its own
+  resource. Both may share one use case in the implementation.
+- Keep paths shallow where possible.
 
 ## Order inside a resource file
 

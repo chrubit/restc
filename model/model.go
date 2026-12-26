@@ -286,11 +286,12 @@ type ValidationDef struct {
 	Pos     Position `json:"pos"`
 }
 
-// Resource is a group of endpoints that share a path.
+// Resource is a group of endpoints under one path, which no other resource overlaps.
 type Resource struct {
 	Name string `json:"name"`
 
-	// Path is the full path, including the service base.
+	// Path is the base path of the resource, including the service base. An endpoint may
+	// extend it.
 	Path      string     `json:"path"`
 	Endpoints []Endpoint `json:"endpoints,omitempty"`
 	Doc       string     `json:"doc,omitempty"`
@@ -394,7 +395,8 @@ type Endpoint struct {
 	// Action marks a custom operation, which is told apart by Verb.
 	Action bool `json:"action,omitempty"`
 
-	// Path is the full path, without the verb.
+	// Path is the full path: the service base, the resource base and the path of the endpoint,
+	// without the verb.
 	Path string `json:"path"`
 
 	// Verb is the action name in snake_case, without the ":" that precedes it in a URL.

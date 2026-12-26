@@ -70,6 +70,7 @@ var resourceTable = slices.Concat([]propertySpec{
 
 // endpointTable lists the keys of an endpoint.
 var endpointTable = slices.Concat([]propertySpec{
+	{key: PATH_KEY, kind: STRING_VALUE},
 	{key: TAGS_KEY, kind: STRING_LIST_VALUE},
 	{key: DEPRECATED_KEY, kind: STRING_VALUE},
 	{key: SUNSET_KEY, kind: STRING_VALUE},

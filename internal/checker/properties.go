@@ -272,6 +272,7 @@ func (c *Checker) checkEndpointProperties() {
 		accepted := c.checkTable(endpoint.Pos, block, endpoint.Properties, endpointTable)
 
 		c.checkSecurityBindings(accepted)
+		c.checkEndpointPath(ref, accepted)
 		c.checkTags(accepted)
 		c.checkDeprecationDates(accepted)
 		c.checkNeeds(endpoint.Properties, SUNSET_KEY, DEPRECATED_KEY)

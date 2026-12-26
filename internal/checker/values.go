@@ -29,6 +29,9 @@ type values struct {
 
 	// resourceBases has no entry when the base is missing or broken.
 	resourceBases map[*ast.Resource][]pathElement
+
+	// endpointPaths has no entry when the path is missing or broken.
+	endpointPaths map[*ast.Endpoint][]pathElement
 }
 
 // newValues returns values with every map ready to be filled.
@@ -41,6 +44,7 @@ func newValues() values {
 		examples:      map[*ast.Field]any{},
 		useParams:     map[token.Pos]map[string]any{},
 		resourceBases: map[*ast.Resource][]pathElement{},
+		endpointPaths: map[*ast.Endpoint][]pathElement{},
 	}
 }
 

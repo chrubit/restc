@@ -72,7 +72,39 @@ func (c *Checker) checkResourceBase(resource *ast.Resource, accepted map[string]
 	}
 }
 
-// parseBase splits a base into elements, reporting what is wrong. "/" has no elements.
+// checkEndpointPath records the path of an endpoint below its resource when it is well formed.
+func (c *Checker) checkEndpointPath(ref endpointRef, accepted map[string]ast.Property) {
+	path, found := accepted[PATH_KEY]
+	if !found {
+		return
+	}
+	elements, valid := c.parseBase(path.Value)
+	if valid && c.checkParamsNewToResource(ref.resource, path.Value.Pos, elements) {
+		c.program.values.endpointPaths[ref.endpoint] = elements
+	}
+}
+
+// checkParamsNewToResource rejects a placeholder that the resource base already has.
+func (c *Checker) checkParamsNewToResource(resource *ast.Resource, pos token.Pos, elements []pathElement) bool {
+	base, valid := c.fullPath(resource)
+	if !valid {
+		return true
+	}
+	names := map[string]bool{}
+	for _, element := range base {
+		names[element.name] = element.isDynamic()
+	}
+	full := pathText(append(base, elements...))
+	for _, element := range elements {
+		if element.isDynamic() && !c.checkParamOnce(full, pos, element.name, names) {
+			valid = false
+		}
+	}
+	return valid
+}
+
+// parseBase splits a base or an endpoint path into elements, reporting what is wrong. "/" has
+// no elements.
 func (c *Checker) parseBase(base ast.Value) ([]pathElement, bool) {
 	path, pos := base.Text, base.Pos
 	if !strings.HasPrefix(path, pathSeparator) {
@@ -105,7 +137,7 @@ func (c *Checker) parseElements(path string, pos token.Pos) ([]pathElement, bool
 	return elements, valid
 }
 
-// checkParamOnce rejects a placeholder name used twice in one base.
+// checkParamOnce rejects a placeholder name used twice in one path.
 func (c *Checker) checkParamOnce(path string, pos token.Pos, name string, seen map[string]bool) bool {
 	if seen[name] {
 		c.report(pos, ErrPathDuplicateParam, name, path)
@@ -115,7 +147,7 @@ func (c *Checker) checkParamOnce(path string, pos token.Pos, name string, seen m
 	return true
 }
 
-// parseElement reads one level of a path. Levels are counted from 1 within the base.
+// parseElement reads one level of a path. Levels are counted from 1 within the written path.
 func (c *Checker) parseElement(path string, pos token.Pos, level int, text string) (pathElement, bool) {
 	if text == "" {
 		c.report(pos, ErrPathEmptyElement, level, path)

@@ -24,6 +24,41 @@ resource Messages {
         yields ErrUnprocessableContent
     }
 
+    // Get a message
+    get Get(GetMessageRequest) returns (Message) {
+        path: "/{id}"
+        tags: ["messages"]
+
+        yields ErrNotFound
+    }
+
+    // Edit a message
+    //
+    // Changes only the fields that are sent. Recipients of a delivered greeting see the new
+    // text.
+    patch Update(UpdateMessageRequest) returns (Message) {
+        path: "/{id}"
+        require: ["messages.write"]
+        tags: ["messages"]
+
+        yields ErrNotFound
+        yields ErrMessageArchived
+        yields ErrPreconditionFailed
+        yields ErrUnprocessableContent
+    }
+
+    // Delete a message
+    //
+    // Removes the message, its replies and its attachments for good.
+    delete Delete(DeleteMessageRequest) returns () {
+        path: "/{id}"
+        require: ["messages.delete"]
+        tags: ["messages"]
+
+        yields ErrNotFound
+        yields ErrPreconditionFailed
+    }
+
     // Import messages
     //
     // Creates many greetings in one call. Entries that fail moderation are skipped and
@@ -42,11 +77,112 @@ resource Messages {
         tags: ["messages", "search"]
     }
 
+    // Archive a message
+    //
+    // Moves the message out of the default listing. Archived messages cannot be edited or
+    // translated until they are restored.
+    post action Archive(ArchiveMessageRequest) returns (Message) {
+        path: "/{id}"
+        require: ["messages.write"]
+        tags: ["messages", "archive"]
+
+        yields ErrNotFound
+        yields ErrMessageArchived
+    }
+
+    // Restore an archived message
+    post action Restore(RestoreMessageRequest) returns (Message) {
+        path: "/{id}"
+        require: ["messages.write"]
+        tags: ["messages", "archive"]
+
+        yields ErrNotFound
+        yields ErrConflict
+    }
+
+    // Translate a message
+    //
+    // Returns the text in another language. The stored message is not changed.
+    post action Translate(TranslateMessageRequest) returns (Translation) {
+        path: "/{id}"
+        tags: ["messages", "translation"]
+
+        yields ErrNotFound
+        yields ErrMessageArchived
+        yields ErrServiceUnavailable
+    }
+
+    // Preview a message
+    //
+    // Shows the greeting as a recipient would see it, without sending anything.
+    get action Preview(PreviewMessageRequest) returns (MessagePreview) {
+        path: "/{id}"
+        tags: ["messages"]
+
+        yields ErrNotFound
+    }
+
     // Search messages
     //
     // Finds messages by their text and other properties, best matches first.
     query Search(SearchMessagesRequest) returns (SearchMessagesResponse) {
         tags: ["messages", "search"]
+    }
+
+    // Get the Markdown of a message
+    get GetMarkdown(GetMessageMarkdownRequest) returns (MessageMarkdown) {
+        path: "/{id}.md"
+        tags: ["messages", "markdown"]
+
+        yields ErrNotFound
+    }
+
+    // Replace the Markdown of a message
+    //
+    // Overwrites the whole text of the message with the document sent.
+    put ReplaceMarkdown(ReplaceMessageMarkdownRequest) returns (MessageMarkdown) {
+        path: "/{id}.md"
+        require: ["messages.write"]
+        tags: ["messages", "markdown"]
+
+        yields ErrNotFound
+        yields ErrMessageArchived
+        yields ErrUnprocessableContent
+    }
+
+    // List the attachments of a message
+    get ListAttachments(ListAttachmentsRequest) returns (Attachment[]) {
+        path: "/{id}/attachments"
+        require: ["attachments.read"]
+        tags: ["attachments"]
+
+        yields ErrNotFound
+    }
+
+    // Upload an attachment
+    //
+    // Adds a file of up to 10 MiB to a message. Images, audio and PDF files are accepted.
+    post CreateAttachment(CreateAttachmentRequest) returns (Attachment) {
+        path: "/{id}/attachments"
+        require: ["attachments.write"]
+        tags: ["attachments"]
+
+        yields ErrNotFound
+        yields ErrMessageArchived
+        yields ErrContentTooLarge
+        yields ErrUnsupportedMediaType
+    }
+
+    // Subscribe to message events
+    //
+    // Keeps the connection open and sends an event whenever a visible message is created,
+    // changed or removed. A heartbeat is sent when nothing happens for 30 seconds. After a
+    // disconnect, send the last event identifier to receive what was missed.
+    get Subscribe(SubscribeMessagesRequest) returns (stream MessageEvent) {
+        path: "/stream"
+        tags: ["messages", "streaming"]
+
+        yields ErrGone
     }
 }
 
@@ -126,6 +262,39 @@ message CreateMessageResponse {
     Message data
 }
 
+// Which message to read.
+message GetMessageRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+}
+
+// The changes to make to a message.
+message UpdateMessageRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+
+    // The version tag you last read. The edit fails if the message has changed since.
+    string if_match { via: header name: "If-Match" }
+
+    // New text, as plain text of up to 500 characters.
+    string text { min: 1 max: 500 moderated: true }
+
+    // New tone.
+    GreetingTone tone
+
+    // New key and value pairs. They replace all the existing ones.
+    map<string, string> metadata { max_map_entries: 20 max: 200 }
+}
+
+// Which message to delete.
+message DeleteMessageRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+
+    // The version tag you last read. The deletion fails if the message has changed since.
+    string if_match { via: header name: "If-Match" }
+}
+
 // Greetings to create in bulk.
 message ImportMessagesRequest {
     // The greetings, at most 1000 in one call.
@@ -163,6 +332,66 @@ message CountMessagesRequest {
 message MessageCount {
     // How many messages match.
     uint64 total
+}
+
+// Which message to archive.
+message ArchiveMessageRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+
+    // Note kept with the message to explain why it was archived.
+    string reason { max: 200 example: "Sent to the wrong team" }
+}
+
+// Which message to restore.
+message RestoreMessageRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+}
+
+// The translation to make.
+message TranslateMessageRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+
+    // Language to translate into, as a BCP 47 tag.
+    string target_language! { format: "bcp47_language_tag" example: "es-ES" }
+
+    // Level of formality of the translated text.
+    string formality { oneof: ["informal", "formal"] default: "informal" }
+}
+
+// A message translated into another language.
+message Translation {
+    // The translated text.
+    string text
+
+    // Language of the translated text, as a BCP 47 tag.
+    string language
+
+    // How reliable the translation is, from 0 (poor) to 1 (certain).
+    float32 confidence { min: 0 max: 1 example: 0.92 }
+}
+
+// How to render a preview.
+message PreviewMessageRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+
+    // Width of the preview in pixels.
+    uint32 width { via: query oneof: [320, 640, 1024] default: 640 }
+
+    // Time zone offset of the viewer from UTC, in minutes, used to show times.
+    int32 utc_offset_minutes { via: query min: -720 max: 840 default: 0 example: -180 }
+}
+
+// A greeting rendered for display.
+message MessagePreview {
+    // Heading shown above the greeting.
+    string title
+
+    // The greeting as safe HTML.
+    string body_html { format: "html" }
 }
 
 // What to search for.
@@ -205,4 +434,96 @@ message SearchMessagesResponse {
 
     // Approximate number of matches across all pages.
     uint64 estimated_total
+}
+
+// Which message to read as Markdown.
+message GetMessageMarkdownRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+}
+
+// The new Markdown of a message.
+message ReplaceMessageMarkdownRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+
+    // The whole document, up to 2000 characters.
+    string content! { min: 1 max: 2000 moderated: true example: "**Happy birthday**, Ana!" }
+}
+
+// The text of a message as Markdown.
+message MessageMarkdown {
+    // The Markdown document.
+    string content
+}
+
+// Which message to list the attachments of.
+message ListAttachmentsRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+}
+
+// The file to attach.
+message CreateAttachmentRequest {
+    // Identifier of the message.
+    string id! { via: path format: "uuid" }
+
+    // Content of the file, at most 10485760 bytes.
+    bytes content! { via: multipart min: 1 max: 10485760 }
+
+    // Name the file is shown and downloaded with.
+    string file_name! { via: multipart min: 1 max: 255 example: "card.png" }
+
+    // Short text shown under the file.
+    string caption { via: multipart max: 140 }
+}
+
+// What to receive from the stream.
+message SubscribeMessagesRequest {
+    // Only events of messages in one of these languages, comma separated.
+    string[] languages { via: query separator: "," max_list_elements: 10 unique_list_elements: true }
+
+    // Identifier of the last event received, to resume after it.
+    int64 last_event_id { via: header name: "Last-Event-ID" min: 0 example: 48213 }
+}
+
+// Something that happened to a message.
+union MessageEvent {
+    // A new message became visible.
+    Message created
+    // A message was edited, archived or restored.
+    UpdatedMessage updated
+    // A message was deleted.
+    RemovedMessage removed
+    // Sign that the connection is alive.
+    Heartbeat heartbeat
+    // The server is ending the stream. Subscribe again to receive more.
+    StreamClosed closed { terminal: true }
+}
+
+// A message that was edited, archived or restored.
+message UpdatedMessage {
+    // The message as it is now.
+    Message data
+}
+
+// Notice that a message no longer exists.
+message RemovedMessage {
+    // Identifier of the deleted message.
+    string id { format: "uuid" }
+
+    // When it was deleted.
+    timestamp removed_at
+}
+
+// Periodic signal on an idle stream.
+message Heartbeat {
+    // Time on the server when the signal was sent.
+    timestamp sent_at
+}
+
+// Last event of a stream.
+message StreamClosed {
+    // Time on the server when the stream ended.
+    timestamp closed_at
 }

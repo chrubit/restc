@@ -14,8 +14,14 @@ type routeNode struct {
 	static  map[string]*routeNode
 	dynamic []*dynamicChild
 
-	// resource is set when the path of a resource ends here.
+	// owner is set when a path of a resource ends here.
+	owner routeOwner
+}
+
+// routeOwner is the resource a path belongs to, and where that path is written.
+type routeOwner struct {
 	resource *ast.Resource
+	pos      token.Pos
 }
 
 // dynamicChild is a step through a placeholder. It is identified by the text around the
@@ -24,9 +30,9 @@ type routeNode struct {
 type dynamicChild struct {
 	element pathElement
 
-	// resource is the first one that used this step.
-	resource *ast.Resource
-	node     *routeNode
+	// pos is where the first path that used this step is written.
+	pos  token.Pos
+	node *routeNode
 }
 
 // newRouteNode returns a node with no paths under it.
@@ -34,9 +40,15 @@ func newRouteNode() *routeNode {
 	return &routeNode{static: map[string]*routeNode{}}
 }
 
-// routedResource is a resource that sits in the tree, with one step per placeholder.
-type routedResource struct {
+// ownedPath is the base path of a resource, which covers everything under it.
+type ownedPath struct {
 	resource *ast.Resource
+	path     []pathElement
+}
+
+// routedEndpoint is an endpoint that sits in the tree, with one step per placeholder.
+type routedEndpoint struct {
+	endpoint *ast.Endpoint
 
 	// params follows the order of the placeholders in the path.
 	params []*dynamicChild
@@ -52,6 +64,17 @@ func (c *Checker) fullPath(resource *ast.Resource) ([]pathElement, bool) {
 	return append(append([]pathElement{}, c.program.values.serviceBase...), own...), true
 }
 
+// endpointFullPath extends the path of the resource with the path of the endpoint. The result
+// is false when either is missing or broken.
+func (c *Checker) endpointFullPath(ref endpointRef) ([]pathElement, bool) {
+	path, valid := c.fullPath(ref.resource)
+	if !valid || findProperty(ref.endpoint.Properties, PATH_KEY) == nil {
+		return path, valid
+	}
+	own, valid := c.program.values.endpointPaths[ref.endpoint]
+	return append(path, own...), valid
+}
+
 // pathText writes path elements back as a path.
 func pathText(elements []pathElement) string {
 	texts := make([]string, len(elements))
@@ -61,25 +84,88 @@ func pathText(elements []pathElement) string {
 	return pathSeparator + strings.Join(texts, pathSeparator)
 }
 
-// buildRouteTree places every resource and reports clashes. It returns only the resources that
-// fit, so clashing ones are not judged further.
-func (c *Checker) buildRouteTree() []routedResource {
+// buildRouteTree places every resource and endpoint and reports clashes. It returns only the
+// endpoints that fit, so clashing ones are not judged further.
+func (c *Checker) buildRouteTree() []routedEndpoint {
 	root := newRouteNode()
-	var routed []routedResource
+	var routed []routedEndpoint
+	var owners []ownedPath
 	for _, resource := range c.program.resources {
 		path, valid := c.fullPath(resource)
 		if !valid {
 			continue
 		}
-		if params, added := c.addRoute(root, resource, path); added {
-			routed = append(routed, routedResource{resource, params})
+		claim := ownedPath{resource, path}
+		c.checkPathOwnership(claim, owners)
+		owners = append(owners, claim)
+		if _, added := c.addRoute(root, routeOwner{resource, basePosition(resource)}, path); added {
+			routed = append(routed, c.addEndpointRoutes(root, resource)...)
+		}
+	}
+	return routed
+}
+
+// checkPathOwnership rejects a base that overlaps an earlier one, so that a URL identifies its
+// resource.
+func (c *Checker) checkPathOwnership(claim ownedPath, earlier []ownedPath) {
+	for _, owner := range earlier {
+		if pathsOverlap(owner.path, claim.path) {
+			c.report(basePosition(claim.resource), ErrOverlappingResourcePaths,
+				claim.resource.Name, pathText(claim.path), owner.resource.Name, pathText(owner.path),
+				c.positionOf(basePosition(owner.resource)))
+		}
+	}
+}
+
+// pathsOverlap reports whether one path is equal to, inside or a parent of the other.
+func pathsOverlap(left, right []pathElement) bool {
+	for index := range min(len(left), len(right)) {
+		if !elementsOverlap(left[index], right[index]) {
+			return false
+		}
+	}
+	return true
+}
+
+// elementsOverlap reports whether some segment of a URL could match both elements.
+func elementsOverlap(left, right pathElement) bool {
+	switch {
+	case left.isDynamic() && right.isDynamic():
+		return overlaps(left, right)
+	case left.isDynamic():
+		return matches(left, right.text)
+	case right.isDynamic():
+		return matches(right, left.text)
+	default:
+		return left.text == right.text
+	}
+}
+
+// matches reports whether fixed text fits a pattern, leaving something for the placeholder.
+func matches(pattern pathElement, text string) bool {
+	return len(text) > len(pattern.prefix)+len(pattern.suffix) &&
+		strings.HasPrefix(text, pattern.prefix) && strings.HasSuffix(text, pattern.suffix)
+}
+
+// addEndpointRoutes places every endpoint of a resource whose base is in the tree.
+func (c *Checker) addEndpointRoutes(root *routeNode, resource *ast.Resource) []routedEndpoint {
+	var routed []routedEndpoint
+	for index := range resource.Endpoints {
+		endpoint := &resource.Endpoints[index]
+		path, valid := c.endpointFullPath(endpointRef{resource, endpoint})
+		if !valid {
+			continue
+		}
+		owner := routeOwner{resource, routePosition(resource, endpoint)}
+		if params, added := c.addRoute(root, owner, path); added {
+			routed = append(routed, routedEndpoint{endpoint, params})
 		}
 	}
 	return routed
 }
 
 // addRoute walks or extends the tree along one path.
-func (c *Checker) addRoute(root *routeNode, resource *ast.Resource, path []pathElement) ([]*dynamicChild, bool) {
+func (c *Checker) addRoute(root *routeNode, owner routeOwner, path []pathElement) ([]*dynamicChild, bool) {
 	node := root
 	var params []*dynamicChild
 	for index, element := range path {
@@ -87,14 +173,14 @@ func (c *Checker) addRoute(root *routeNode, resource *ast.Resource, path []pathE
 			node = staticChild(node, element.text)
 			continue
 		}
-		child, added := c.addDynamicChild(node, resource, path, index)
+		child, added := c.addDynamicChild(node, owner, path, index)
 		if !added {
 			return nil, false
 		}
 		params = append(params, child)
 		node = child.node
 	}
-	return params, c.claimNode(node, resource, path)
+	return params, c.claimNode(node, owner)
 }
 
 // staticChild returns the node below a fixed element, creating it if needed.
@@ -106,28 +192,30 @@ func staticChild(node *routeNode, text string) *routeNode {
 }
 
 // claimNode gives the end of a path to one resource, so two cannot share a path.
-func (c *Checker) claimNode(node *routeNode, resource *ast.Resource, path []pathElement) bool {
-	if node.resource == nil {
-		node.resource = resource
+func (c *Checker) claimNode(node *routeNode, owner routeOwner) bool {
+	if node.owner.resource == nil {
+		node.owner = owner
+	}
+	if node.owner.resource == owner.resource {
 		return true
 	}
-	c.report(basePosition(resource), ErrDuplicateRoute,
-		resource.Name, node.resource.Name, c.positionOf(basePosition(node.resource)))
+	c.report(owner.pos, ErrDuplicateRoute,
+		owner.resource.Name, node.owner.resource.Name, c.positionOf(node.owner.pos))
 	return false
 }
 
 // addDynamicChild returns the step for a placeholder, reusing one with the same fixed text.
 func (c *Checker) addDynamicChild(
-	node *routeNode, resource *ast.Resource, path []pathElement, index int,
+	node *routeNode, owner routeOwner, path []pathElement, index int,
 ) (*dynamicChild, bool) {
 	element := path[index]
 	if same := findPattern(node, element); same != nil {
-		return same, c.checkSameIdentifier(same, resource, path, index)
+		return same, c.checkSameIdentifier(same, owner, path, index)
 	}
-	if !c.checkPatternsNested(node, resource, element) {
+	if !c.checkPatternsNested(node, owner, element) {
 		return nil, false
 	}
-	child := &dynamicChild{element: element, resource: resource, node: newRouteNode()}
+	child := &dynamicChild{element: element, pos: owner.pos, node: newRouteNode()}
 	node.dynamic = append(node.dynamic, child)
 	return child, true
 }
@@ -144,22 +232,22 @@ func findPattern(node *routeNode, element pathElement) *dynamicChild {
 
 // checkSameIdentifier requires one name for one placeholder position.
 func (c *Checker) checkSameIdentifier(
-	existing *dynamicChild, resource *ast.Resource, path []pathElement, index int,
+	existing *dynamicChild, owner routeOwner, path []pathElement, index int,
 ) bool {
 	name := path[index].name
 	if existing.element.name == name {
 		return true
 	}
-	c.report(basePosition(resource), ErrConflictingDynamicElement,
-		index+1, pathText(path), name, existing.element.name, c.positionOf(basePosition(existing.resource)))
+	c.report(owner.pos, ErrConflictingDynamicElement,
+		index+1, pathText(path), name, existing.element.name, c.positionOf(existing.pos))
 	return false
 }
 
 // checkPatternsNested rejects a placeholder that competes with a sibling.
-func (c *Checker) checkPatternsNested(node *routeNode, resource *ast.Resource, element pathElement) bool {
+func (c *Checker) checkPatternsNested(node *routeNode, owner routeOwner, element pathElement) bool {
 	for _, sibling := range node.dynamic {
 		if isAmbiguous(sibling.element, element) {
-			c.report(basePosition(resource), ErrAmbiguousDynamicElements, sibling.element.text, element.text)
+			c.report(owner.pos, ErrAmbiguousDynamicElements, sibling.element.text, element.text)
 			return false
 		}
 	}
@@ -183,6 +271,14 @@ func overlaps(left, right pathElement) bool {
 // specific.
 func extends(longer, shorter pathElement) bool {
 	return strings.HasPrefix(longer.prefix, shorter.prefix) && strings.HasSuffix(longer.suffix, shorter.suffix)
+}
+
+// routePosition is where route problems of an endpoint are reported.
+func routePosition(resource *ast.Resource, endpoint *ast.Endpoint) token.Pos {
+	if path := findProperty(endpoint.Properties, PATH_KEY); path != nil {
+		return path.Value.Pos
+	}
+	return basePosition(resource)
 }
 
 // basePosition is where route problems of a resource are reported. The base must exist.

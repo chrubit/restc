@@ -287,7 +287,7 @@ func (c *Checker) checkUnionNotEmpty(union *ast.Message) {
 func (c *Checker) checkEndpoints() {
 	for _, resource := range c.program.resources {
 		duplicates := c.checkNamesUnique(endpointNames(resource))
-		c.checkOnePlainEndpointPerMethod(resource, duplicates)
+		c.checkOnePlainEndpointPerRoute(resource, duplicates)
 	}
 }
 
@@ -300,20 +300,36 @@ func endpointNames(resource *ast.Resource) []namedPosition {
 	return names
 }
 
-// checkOnePlainEndpointPerMethod allows one non-action endpoint per method, since two would
-// share a route.
-func (c *Checker) checkOnePlainEndpointPerMethod(resource *ast.Resource, duplicateNames map[token.Pos]bool) {
-	firstByMethod := map[string]ast.Endpoint{}
+// checkOnePlainEndpointPerRoute allows one non-action endpoint per path and method, since two
+// would share a route.
+func (c *Checker) checkOnePlainEndpointPerRoute(resource *ast.Resource, duplicateNames map[token.Pos]bool) {
+	firstByRoute := map[plainRoute]ast.Endpoint{}
 	for _, endpoint := range resource.Endpoints {
 		if endpoint.Action || duplicateNames[endpoint.Pos] {
 			continue
 		}
-		first, taken := firstByMethod[endpoint.Method]
+		route := plainRoute{writtenPath(&endpoint), endpoint.Method}
+		first, taken := firstByRoute[route]
 		if !taken {
-			firstByMethod[endpoint.Method] = endpoint
+			firstByRoute[route] = endpoint
 			continue
 		}
 		c.report(endpoint.Pos, ErrDuplicateMethod,
 			endpoint.Method, endpoint.Name, first.Name, c.positionOf(first.Pos))
 	}
+}
+
+// plainRoute tells apart the non-action endpoints of one resource.
+type plainRoute struct {
+	path   string
+	method string
+}
+
+// writtenPath is the path of an endpoint below its resource. "/" adds nothing, like no path.
+func writtenPath(endpoint *ast.Endpoint) string {
+	path := findProperty(endpoint.Properties, PATH_KEY)
+	if path == nil || path.Value.Text == pathSeparator {
+		return ""
+	}
+	return path.Value.Text
 }
