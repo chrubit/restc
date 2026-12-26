@@ -35,6 +35,9 @@
 // validations.
 //
 // Each member of a union is a message, and no union names the same message twice.
+// A union that is a stream response marks the event that ends the stream with
+// terminal: true, and needs at least one. is_error: true marks an event that
+// reports an error.
 //
 // Empty parentheses mean "nothing": () takes no request and returns () has no
 // response body. The action modifier is only allowed after get, post and query.

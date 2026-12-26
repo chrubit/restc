@@ -36,6 +36,8 @@ union MessageEvent {
     RemovedMessage removed
     // Sign that the connection is alive.
     Heartbeat heartbeat
+    // The server is ending the stream. Subscribe again to receive more.
+    StreamClosed closed { terminal: true }
 }
 
 // A message that was edited, archived or restored.
@@ -57,4 +59,10 @@ message RemovedMessage {
 message Heartbeat {
     // Time on the server when the signal was sent.
     timestamp sent_at
+}
+
+// Last event of a stream.
+message StreamClosed {
+    // Time on the server when the stream ended.
+    timestamp closed_at
 }

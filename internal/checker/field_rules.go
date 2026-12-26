@@ -3,11 +3,15 @@
 package checker
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 
 	"github.com/chrubit/restc/internal/ast"
 )
+
+// streamFlagKeys are the settings of a member that describe the event it is in a stream.
+var streamFlagKeys = []string{TERMINAL_KEY, IS_ERROR_KEY}
 
 // The places a field can travel in, written as via. Body is the default.
 const (
@@ -36,8 +40,9 @@ func (c *Checker) checkMessageFields() {
 		}
 	}
 	for _, union := range c.program.unions {
+		streamed := c.program.links.streamedUnions[union]
 		for index := range union.Fields {
-			c.checkUnionMember(&union.Fields[index])
+			c.checkUnionMember(&union.Fields[index], streamed)
 		}
 	}
 }
@@ -51,19 +56,36 @@ func (c *Checker) checkMessageField(field *ast.Field, inResponse bool) {
 	c.checkSeparator(field)
 	c.checkWireName(field)
 	c.checkCookieAttributes(field, inResponse)
+	c.rejectStreamFlags(field, describe("field", field.Name))
 	c.checkFieldValidations(field)
 	c.checkDefault(field)
 	c.checkExample(field)
 }
 
 // checkUnionMember applies the smaller set of rules for union members.
-func (c *Checker) checkUnionMember(member *ast.Field) {
+func (c *Checker) checkUnionMember(member *ast.Field, isStreamed bool) {
 	c.program.values.via[member] = BODY_VIA
 	c.checkMemberIsMessage(member)
 	c.checkMemberNotRequired(member)
 	c.checkKeysForbiddenInUnion(member)
+	c.checkStreamFlags(member, isStreamed)
 	c.checkFieldValidations(member)
 	c.checkExample(member)
+}
+
+// checkStreamFlags allows the stream flags only on members of a streamed union.
+func (c *Checker) checkStreamFlags(member *ast.Field, streamed bool) {
+	if !streamed {
+		c.rejectStreamFlags(member, fmt.Sprintf(unstreamedMemberDescription, member.Name))
+		return
+	}
+	flags := propertiesNamed(member, streamFlagKeys)
+	c.checkTable(member.Pos, describe("union member", member.Name), flags, streamMemberTable)
+}
+
+// rejectStreamFlags reports stream flags where they mean nothing.
+func (c *Checker) rejectStreamFlags(field *ast.Field, block string) {
+	c.checkTable(field.Pos, block, propertiesNamed(field, streamFlagKeys), nil)
 }
 
 // checkMemberIsMessage also drops a rejected type, so no later rule builds on it.

@@ -58,6 +58,9 @@ var (
 	// Args: endpoint, type, kind.
 	ErrStreamNotUnion = newError("stream response must be a union", "endpoint %q streams %q, which is %s")
 
+	// Args: union, endpoint.
+	ErrStreamWithoutTerminal = newError("streamed union needs a terminal member", "union %q, streamed by endpoint %q, has no member with terminal: true")
+
 	// Args: endpoint.
 	ErrReplacementSelf = newError("endpoint cannot replace itself", "%q")
 
@@ -315,6 +318,7 @@ const (
 	formatNameProblem            = "unknown format %s"
 	trueArgumentProblem          = "expected true"
 	notResponseCookieDescription = "field %q, which is not a response cookie"
+	unstreamedMemberDescription  = "member %q of a union that is never a stream response"
 	cookieFieldDescription       = "cookie field"
 	cookiePathExpectation        = "a path that starts with / and has no control character or ;"
 	cookieMaxAgeExpectation      = "a whole number of seconds, at least 1"

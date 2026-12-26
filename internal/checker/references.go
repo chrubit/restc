@@ -173,6 +173,27 @@ func (c *Checker) resolveResponseType(endpoint *ast.Endpoint) {
 	if resolved.kind == MESSAGE_KIND {
 		c.program.links.responseMessages[resolved.declaration] = true
 	}
+	if endpoint.Stream {
+		c.addStreamedUnion(resolved.declaration, endpoint)
+	}
+}
+
+// addStreamedUnion records a union that is streamed, and judges it the first time only.
+func (c *Checker) addStreamedUnion(union *ast.Message, endpoint *ast.Endpoint) {
+	if c.program.links.streamedUnions[union] {
+		return
+	}
+	c.program.links.streamedUnions[union] = true
+	// An empty union is already reported.
+	if len(union.Fields) > 0 && !slices.ContainsFunc(union.Fields, mayBeTerminal) {
+		c.report(union.Pos, ErrStreamWithoutTerminal, union.Name, endpoint.Name)
+	}
+}
+
+// mayBeTerminal also accepts a terminal that is not a boolean, which is reported on its own.
+func mayBeTerminal(member ast.Field) bool {
+	terminal := findProperty(member.Properties, TERMINAL_KEY)
+	return terminal != nil && (terminal.Value.Kind != token.BOOL || isTrue(*terminal))
 }
 
 // isPayload reports whether a type can be a whole request or response.

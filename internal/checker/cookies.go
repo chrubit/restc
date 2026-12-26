@@ -42,7 +42,7 @@ func (c *Checker) checkCookieAttributes(field *ast.Field, inResponse bool) {
 	if via == "" {
 		return
 	}
-	attributes := cookieProperties(field)
+	attributes := propertiesNamed(field, cookieKeys)
 	if via != COOKIE_VIA || !inResponse {
 		c.rejectCookieAttributes(field, attributes)
 		return
@@ -58,10 +58,10 @@ func (c *Checker) checkCookieAttributes(field *ast.Field, inResponse bool) {
 	c.checkCredentialCookie(field, accepted)
 }
 
-// cookieProperties returns the written cookie attributes of a field.
-func cookieProperties(field *ast.Field) []ast.Property {
+// propertiesNamed returns the written properties of a field that have one of the keys.
+func propertiesNamed(field *ast.Field, keys []string) []ast.Property {
 	return slices.DeleteFunc(slices.Clone(field.Properties), func(property ast.Property) bool {
-		return !slices.Contains(cookieKeys, property.Key)
+		return !slices.Contains(keys, property.Key)
 	})
 }
 

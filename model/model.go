@@ -205,6 +205,11 @@ type Field struct {
 	// field of a message that is a response, never otherwise. A request ignores it.
 	Cookie *CookieAttributes `json:"cookie,omitempty"`
 
+	// Terminal marks the event that ends a stream, and IsError one that reports an error.
+	// Only members of a streamed union set them.
+	Terminal bool `json:"terminal,omitempty"`
+	IsError  bool `json:"is_error,omitempty"`
+
 	// Default and Example are absent when not written. Written false and 0 are kept.
 	Default any `json:"default,omitempty"`
 	Example any `json:"example,omitempty"`
@@ -238,6 +243,7 @@ type Message struct {
 }
 
 // Union is a value that is exactly one of its members. Each member is a different message.
+// A union that is streamed has at least one terminal member.
 type Union struct {
 	Name    string   `json:"name"`
 	Members []Field  `json:"members,omitempty"`

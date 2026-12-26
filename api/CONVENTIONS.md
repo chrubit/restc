@@ -58,6 +58,11 @@ them is still valid. [v1/greeter](v1/greeter/) follows all of them and is the re
   prefixed by its domain (`message-archived`).
 - Deprecate with `deprecated`, `sunset` and `replacement` together.
 
+## Streams
+
+- A streamed union marks each member that ends the stream with `terminal: true`, and each one
+  that reports an error with `is_error: true`. It needs at least one terminal member.
+
 ## Validations
 
 - Prefer the built-in ones. Document every custom validation, and use it.

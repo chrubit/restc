@@ -61,6 +61,9 @@ type links struct {
 	// responseMessages are the messages that are a whole response.
 	responseMessages map[*ast.Message]bool
 
+	// streamedUnions are the unions that are a stream response.
+	streamedUnions map[*ast.Message]bool
+
 	// schemes is keyed by the position of the name in a schema list.
 	schemes map[token.Pos]*ast.Security
 
@@ -84,5 +87,6 @@ func newLinks() links {
 		replacements:  map[*ast.Endpoint]endpointRef{},
 
 		responseMessages: map[*ast.Message]bool{},
+		streamedUnions:   map[*ast.Message]bool{},
 	}
 }

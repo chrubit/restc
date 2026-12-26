@@ -141,6 +141,12 @@ var cookieTable = []propertySpec{
 	{key: MAX_AGE_KEY, kind: INT_VALUE},
 }
 
+// streamMemberTable lists the flags of a member of a streamed union.
+var streamMemberTable = []propertySpec{
+	{key: TERMINAL_KEY, kind: BOOL_VALUE},
+	{key: IS_ERROR_KEY, kind: BOOL_VALUE},
+}
+
 // validationFieldTable lists the keys of a custom validation declaration.
 var validationFieldTable = []propertySpec{
 	{key: APPLIES_TO_KEY, kind: ANY_VALUE, required: true},

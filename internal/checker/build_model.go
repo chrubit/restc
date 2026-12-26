@@ -253,12 +253,20 @@ func (c *Checker) buildField(field *ast.Field) model.Field {
 		WireName:    textProperty(field.Properties, NAME_KEY),
 		Separator:   textProperty(field.Properties, SEPARATOR_KEY),
 		Cookie:      buildCookie(field),
+		Terminal:    hasTrueFlag(field, TERMINAL_KEY),
+		IsError:     hasTrueFlag(field, IS_ERROR_KEY),
 		Default:     c.program.values.defaults[field],
 		Example:     c.program.values.examples[field],
 		Validations: c.buildValidations(field),
 		Doc:         field.Doc,
 		Pos:         c.modelPosition(field.Pos),
 	}
+}
+
+// hasTrueFlag reports a flag of the field written as true.
+func hasTrueFlag(field *ast.Field, key string) bool {
+	flag := findProperty(field.Properties, key)
+	return flag != nil && isTrue(*flag)
 }
 
 // buildCookie returns nil for a field without cookie attributes.
