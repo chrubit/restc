@@ -6,6 +6,21 @@ import "errors"
 
 // The errors of the command line. All of them are usage errors.
 var (
+	// ErrUnknownSubject reports an inspection of nothing that can be inspected.
+	ErrUnknownSubject = errors.New("unknown subject")
+
+	// ErrUnknownItem reports a name that the schema does not have.
+	ErrUnknownItem = errors.New("unknown name")
+
+	// ErrInvalidFilterValue reports a filter value outside its choices.
+	ErrInvalidFilterValue = errors.New("invalid flag value")
+
+	// ErrConflictingFlags reports flags that cannot be used together.
+	ErrConflictingFlags = errors.New("flags cannot be combined")
+
+	// ErrAmbiguousDirectory reports a project file whose builds read several directories.
+	ErrAmbiguousDirectory = errors.New("restc.yaml names several schema directories")
+
 	// ErrUnknownCommand reports words that name no command.
 	ErrUnknownCommand = errors.New("unknown command")
 

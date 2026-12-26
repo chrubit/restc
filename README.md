@@ -83,11 +83,14 @@ A larger example, with security, middleware, validations and errors, lives in [`
 | ------------------- | --------------------------------------------- |
 | `restc check`       | Parse and check a schema directory.           |
 | `restc model`       | Print the checked model as JSON.              |
+| `restc inspect`     | Explore a checked schema.                     |
 | `restc ast`         | Dump the syntax tree.                         |
 | `restc tokenize`    | Dump the tokens.                              |
 | `restc build`       | Run generator plugins and write their output. |
 | `restc plugin list` | List the generators found on `PATH`.          |
 | `restc version`     | Print the compiler version.                   |
+
+[`docs/inspect.md`](docs/inspect.md) describes what `restc inspect` can answer.
 
 Every command that prints structured data accepts `--format text|json`. Run `restc help <command>` for the flags.
 

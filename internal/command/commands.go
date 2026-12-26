@@ -31,6 +31,7 @@ func rootCommands() []command {
 		versionCommand(),
 		checkCommand(),
 		modelCommand(),
+		inspectCommand(),
 		astCommand(),
 		tokenizeCommand(),
 		pluginCommand(),
