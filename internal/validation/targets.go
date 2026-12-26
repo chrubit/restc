@@ -64,9 +64,6 @@ var groupTargets = map[string]Target{
 	"integer": INTEGER,
 	"decimal": DECIMAL,
 	"number":  NUMBER,
-	"list":    LIST,
-	"map":     MAP,
-	"enum":    ENUM,
 }
 
 // ScalarTarget returns the target of a built-in scalar, or zero for anything else.

@@ -253,8 +253,7 @@ type ValidationDef struct {
 	// Type is the type of the argument: a scalar or a list of scalars.
 	Type TypeRef `json:"type"`
 
-	// AppliesTo lists the target words as written: scalar names, integer, decimal, number,
-	// list, map or enum.
+	// AppliesTo lists the target words as written: scalar names, integer, decimal or number.
 	AppliesTo []string `json:"applies_to,omitempty"`
 
 	// Message is the failure message, always set.

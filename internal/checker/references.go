@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/chrubit/restc/internal/ast"
 	"github.com/chrubit/restc/internal/token"
@@ -358,7 +359,7 @@ func appliesToProblem(value ast.Value) string {
 	}
 	for _, item := range value.Items {
 		if _, known := validation.ParseTargets(item.Text); !isIdent(item) || !known {
-			return fmt.Sprintf(unknownTargetProblem, item.String())
+			return fmt.Sprintf(unknownTargetProblem, item.String(), strings.Join(scalarNames, ", "))
 		}
 	}
 	return ""

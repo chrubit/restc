@@ -298,7 +298,7 @@ const (
 	validationsBlockName         = "validations"
 	validationsBlockDescription  = "validations block"
 	targetListProblem            = "expected a non-empty list of target words"
-	unknownTargetProblem         = "%s is not a target"
+	unknownTargetProblem         = "%s is not a target, expected a scalar type (%s) or a group (integer, decimal, number)"
 	argumentTypeProblem          = "expected %s, got %s"
 	typedFieldDescription        = "field %q of type %s"
 	nonEmptyArgumentProblem      = "expected a non-empty string"
