@@ -58,6 +58,9 @@ type links struct {
 	requestTypes  map[*ast.Endpoint]*resolvedType
 	responseTypes map[*ast.Endpoint]*resolvedType
 
+	// responseMessages are the messages that are a whole response.
+	responseMessages map[*ast.Message]bool
+
 	// schemes is keyed by the position of the name in a schema list.
 	schemes map[token.Pos]*ast.Security
 
@@ -79,5 +82,7 @@ func newLinks() links {
 		uses:          map[token.Pos]*ast.Message{},
 		yields:        map[token.Pos]*symbol{},
 		replacements:  map[*ast.Endpoint]endpointRef{},
+
+		responseMessages: map[*ast.Message]bool{},
 	}
 }

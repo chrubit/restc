@@ -48,7 +48,14 @@ message CreateSessionRequest {
 // The new session and its cookie.
 message CreateSessionResponse {
     // Value of the session cookie. Browsers store and send it on their own.
-    string session_token { via: cookie name: "greeter_session" }
+    string session_token {
+        via: cookie
+        name: "greeter_session"
+        http_only: true
+        secure: true
+        same_site: lax
+        path: "/"
+    }
 
     // Tells caches not to store this response.
     string cache_control { via: header name: "Cache-Control" example: "no-store" }

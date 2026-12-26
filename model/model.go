@@ -201,6 +201,10 @@ type Field struct {
 	// Separator splits the items of a query list. Always set for one, never otherwise.
 	Separator string `json:"separator,omitempty"`
 
+	// Cookie holds the attributes of a cookie the response sets. Always set for a cookie
+	// field of a message that is a response, never otherwise. A request ignores it.
+	Cookie *CookieAttributes `json:"cookie,omitempty"`
+
 	// Default and Example are absent when not written. Written false and 0 are kept.
 	Default any `json:"default,omitempty"`
 	Example any `json:"example,omitempty"`
@@ -209,6 +213,20 @@ type Field struct {
 	Validations []Validation `json:"validations,omitempty"`
 	Doc         string       `json:"doc,omitempty"`
 	Pos         Position     `json:"pos"`
+}
+
+// CookieAttributes describe a cookie that a response sets. The cookie has no domain, so only
+// the host that set it receives it.
+type CookieAttributes struct {
+	HTTPOnly bool `json:"http_only"`
+	Secure   bool `json:"secure"`
+
+	// SameSite is strict, lax or none.
+	SameSite string `json:"same_site"`
+	Path     string `json:"path"`
+
+	// MaxAge is in seconds; absent when the cookie lasts for the browser session.
+	MaxAge int64 `json:"max_age,omitempty"`
 }
 
 // Message is a named set of fields.

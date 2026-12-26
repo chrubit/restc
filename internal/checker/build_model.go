@@ -252,11 +252,28 @@ func (c *Checker) buildField(field *ast.Field) model.Field {
 		Via:         c.program.values.via[field],
 		WireName:    textProperty(field.Properties, NAME_KEY),
 		Separator:   textProperty(field.Properties, SEPARATOR_KEY),
+		Cookie:      buildCookie(field),
 		Default:     c.program.values.defaults[field],
 		Example:     c.program.values.examples[field],
 		Validations: c.buildValidations(field),
 		Doc:         field.Doc,
 		Pos:         c.modelPosition(field.Pos),
+	}
+}
+
+// buildCookie returns nil for a field without cookie attributes.
+func buildCookie(field *ast.Field) *model.CookieAttributes {
+	httpOnly := findProperty(field.Properties, HTTP_ONLY_KEY)
+	if httpOnly == nil {
+		return nil
+	}
+	maxAge, _ := strconv.ParseInt(textProperty(field.Properties, MAX_AGE_KEY), 10, 64)
+	return &model.CookieAttributes{
+		HTTPOnly: isTrue(*httpOnly),
+		Secure:   isTrue(*findProperty(field.Properties, SECURE_KEY)),
+		SameSite: textProperty(field.Properties, SAME_SITE_KEY),
+		Path:     textProperty(field.Properties, PATH_KEY),
+		MaxAge:   maxAge,
 	}
 }
 

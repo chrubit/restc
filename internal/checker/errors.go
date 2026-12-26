@@ -240,11 +240,17 @@ var (
 
 	// Args: elementA, elementB.
 	ErrAmbiguousDynamicElements = newError("dynamic elements can match the same request", "%q and %q")
+
+	// Args: setting, attribute.
+	ErrCookieRequirement = newError("cookie requires another attribute value", "%s requires %s")
 )
 
 // The rules that only warn.
 var (
 	WarnNoSecurityBlocks = newWarning("no security block is declared, all endpoints deny access", "")
+
+	// Args: field, cookie, scheme.
+	WarnExposedCredentialCookie = newWarning("credential cookie should be http_only and secure", "field %q sets cookie %q of security scheme %q")
 
 	// Args: description of the declaration.
 	WarnUnusedDeclaration = newWarning("declaration is never used", "%s")
@@ -305,6 +311,14 @@ const (
 	singleCharacterProblem       = "expected exactly one character"
 	formatNameProblem            = "unknown format %s"
 	trueArgumentProblem          = "expected true"
+	notResponseCookieDescription = "field %q, which is not a response cookie"
+	cookieFieldDescription       = "cookie field"
+	cookiePathExpectation        = "a path that starts with / and has no control character or ;"
+	cookieMaxAgeExpectation      = "a whole number of seconds, at least 1"
+	sameSiteNoneSetting          = "same_site: none"
+	cookieNameSetting            = "the cookie name %q"
+	secureRequirement            = "secure: true"
+	rootPathRequirement          = `path: "/"`
 	collidingMemberDescription   = "%s as %q: the two would be indistinguishable in generated code for some languages"
 )
 

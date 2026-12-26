@@ -24,13 +24,15 @@ const (
 var viaValues = []string{PATH_VIA, QUERY_VIA, HEADER_VIA, BODY_VIA, COOKIE_VIA, FORM_VIA, MULTIPART_VIA}
 
 // keysForbiddenInUnion are meaningless on a union member, which is always in the body.
-var keysForbiddenInUnion = []string{VIA_KEY, NAME_KEY, SEPARATOR_KEY, DEFAULT_KEY}
+var keysForbiddenInUnion = slices.Concat(
+	[]string{VIA_KEY, NAME_KEY, SEPARATOR_KEY, DEFAULT_KEY}, cookieKeys)
 
 // checkMessageFields checks the settings of every message field and union member.
 func (c *Checker) checkMessageFields() {
 	for _, message := range c.program.messages {
+		isResponse := c.program.links.responseMessages[message]
 		for index := range message.Fields {
-			c.checkMessageField(&message.Fields[index])
+			c.checkMessageField(&message.Fields[index], isResponse)
 		}
 	}
 	for _, union := range c.program.unions {
@@ -42,12 +44,13 @@ func (c *Checker) checkMessageFields() {
 
 // checkMessageField runs the field rules. Their order matters: via and validations are read
 // by the rules after them.
-func (c *Checker) checkMessageField(field *ast.Field) {
+func (c *Checker) checkMessageField(field *ast.Field, inResponse bool) {
 	c.resolveVia(field)
 	c.checkTypeForVia(field)
 	c.checkPathRequired(field)
 	c.checkSeparator(field)
 	c.checkWireName(field)
+	c.checkCookieAttributes(field, inResponse)
 	c.checkFieldValidations(field)
 	c.checkDefault(field)
 	c.checkExample(field)

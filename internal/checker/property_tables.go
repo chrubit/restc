@@ -20,6 +20,9 @@ const (
 	// INT_VALUE is for a whole number.
 	INT_VALUE
 
+	// BOOL_VALUE is for true or false.
+	BOOL_VALUE
+
 	// STRING_LIST_VALUE is for a non-empty list of quoted strings.
 	STRING_LIST_VALUE
 
@@ -127,6 +130,15 @@ var errorOverrideTable = []propertySpec{
 	{key: STATUS_KEY, kind: INT_VALUE},
 	{key: TYPE_KEY, kind: STRING_VALUE, required: true},
 	{key: TITLE_KEY, kind: TEXT_VALUE, required: true},
+}
+
+// cookieTable lists the attributes of a cookie that a response sets.
+var cookieTable = []propertySpec{
+	{key: HTTP_ONLY_KEY, kind: BOOL_VALUE, required: true},
+	{key: SECURE_KEY, kind: BOOL_VALUE, required: true},
+	{key: SAME_SITE_KEY, kind: IDENT_VALUE, required: true},
+	{key: PATH_KEY, kind: STRING_VALUE, required: true},
+	{key: MAX_AGE_KEY, kind: INT_VALUE},
 }
 
 // validationFieldTable lists the keys of a custom validation declaration.

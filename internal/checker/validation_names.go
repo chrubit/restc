@@ -9,7 +9,8 @@ import (
 )
 
 // checkerFieldKeys are the field settings that are not validations.
-var checkerFieldKeys = []string{VIA_KEY, NAME_KEY, SEPARATOR_KEY, DEFAULT_KEY, EXAMPLE_KEY}
+var checkerFieldKeys = slices.Concat(
+	[]string{VIA_KEY, NAME_KEY, SEPARATOR_KEY, DEFAULT_KEY, EXAMPLE_KEY}, cookieKeys)
 
 // checkValidationNames applies checkValidationName to every custom validation.
 func (c *Checker) checkValidationNames() {

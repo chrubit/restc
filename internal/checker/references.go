@@ -170,6 +170,9 @@ func (c *Checker) resolveResponseType(endpoint *ast.Endpoint) {
 		return
 	}
 	c.program.links.responseTypes[endpoint] = resolved
+	if resolved.kind == MESSAGE_KIND {
+		c.program.links.responseMessages[resolved.declaration] = true
+	}
 }
 
 // isPayload reports whether a type can be a whole request or response.

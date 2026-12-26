@@ -50,6 +50,7 @@ them is still valid. [v1/greeter](v1/greeter/) follows all of them and is the re
 - The service declares the default `schema` list and protected access.
 - `access: public` goes on individual endpoints only.
 - Scopes are named `resource.verb` and declared by the security blocks.
+- A session cookie is `http_only`, `secure`, `same_site: lax` and has `path: "/"`.
 
 ## Errors and deprecation
 

@@ -74,6 +74,8 @@ func (c *Checker) checkValueKind(property ast.Property, kind valueKind) bool {
 		return c.checkScalarKind(property, token.IDENT, identValueDescription)
 	case INT_VALUE:
 		return c.checkScalarKind(property, token.INT, integerValueDescription)
+	case BOOL_VALUE:
+		return c.checkScalarKind(property, token.BOOL, booleanValueDescription)
 	case STRING_LIST_VALUE:
 		return c.checkListKind(property.Key, value, token.STRING, stringListDescription)
 	case IDENT_LIST_VALUE:
