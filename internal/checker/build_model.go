@@ -16,6 +16,9 @@ import (
 // verbWordSeparator joins the words of an action verb.
 const verbWordSeparator = "_"
 
+// VERB_SEPARATOR precedes the verb of an action in its route.
+const VERB_SEPARATOR = ":"
+
 // buildModel assembles the model from what the checks worked out. Only call it on a program
 // without errors, since it assumes every reference is there.
 func (c *Checker) buildModel() *model.Model {
@@ -397,6 +400,7 @@ func (c *Checker) buildEndpoint(ref endpointRef) model.Endpoint {
 		Method:      endpoint.Method,
 		Action:      endpoint.Action,
 		Path:        pathText(path),
+		Route:       pathText(path),
 		Security:    c.buildAccess(ref),
 		Errors:      c.buildErrorUses(ref),
 		Middlewares: c.buildMiddlewareUses(ref),
@@ -409,6 +413,7 @@ func (c *Checker) buildEndpoint(ref endpointRef) model.Endpoint {
 	}
 	if endpoint.Action {
 		built.Verb = strings.Join(splitWords(endpoint.Name), verbWordSeparator)
+		built.Route += VERB_SEPARATOR + built.Verb
 	}
 	c.addRequest(&built, endpoint, path)
 	built.Response = c.buildResponse(endpoint)

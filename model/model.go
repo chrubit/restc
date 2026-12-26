@@ -403,6 +403,10 @@ type Endpoint struct {
 	// Only present for actions.
 	Verb string `json:"verb,omitempty"`
 
+	// Route is the URL pattern the endpoint is served at, without the method: Path, followed
+	// for an action by ":" and Verb.
+	Route string `json:"route"`
+
 	// Params are the placeholders of Path, in path order.
 	Params []PathParam `json:"params,omitempty"`
 

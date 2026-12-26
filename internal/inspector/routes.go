@@ -30,7 +30,7 @@ func (row routeRow) Columns() []Column {
 }
 
 func newRouteRow(found endpoint) routeRow {
-	return routeRow{Path: found.route(), Resource: found.resource.Name, Method: found.Method, Endpoint: found.id()}
+	return routeRow{Path: found.Route, Resource: found.resource.Name, Method: found.Method, Endpoint: found.id()}
 }
 
 func listRoutes(index *Index, _ Filter) List {

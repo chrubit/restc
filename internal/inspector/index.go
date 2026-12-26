@@ -12,9 +12,6 @@ import (
 // endpointSeparator joins a resource and an endpoint in the name of an endpoint.
 const endpointSeparator = "."
 
-// verbSeparator precedes the verb of an action in its route.
-const verbSeparator = ":"
-
 // Index is a model with the lookups the subjects share.
 type Index struct {
 	model *model.Model
@@ -36,14 +33,6 @@ type endpoint struct {
 
 // id is Resource.Endpoint.
 func (e endpoint) id() string { return e.resource.Name + endpointSeparator + e.Name }
-
-// route is the path with the verb of an action.
-func (e endpoint) route() string {
-	if !e.Action {
-		return e.Path
-	}
-	return e.Path + verbSeparator + e.Verb
-}
 
 // New indexes a checked model.
 func New(checked *model.Model) *Index {
@@ -76,7 +65,7 @@ func (x *Index) addEndpoints() {
 	}
 	slices.SortFunc(x.endpoints, func(left, right endpoint) int {
 		return cmp.Or(
-			cmp.Compare(left.route(), right.route()),
+			cmp.Compare(left.Route, right.Route),
 			cmp.Compare(left.Method, right.Method),
 			cmp.Compare(left.id(), right.id()),
 		)

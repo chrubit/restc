@@ -78,7 +78,7 @@ func listEndpoints(index *Index, filter Filter) List {
 func newEndpointRow(found endpoint) endpointRow {
 	return endpointRow{
 		Method:     found.Method,
-		Path:       found.route(),
+		Path:       found.Route,
 		Endpoint:   found.id(),
 		Access:     found.Security.Access,
 		Schemes:    nonNil(found.Security.Schemes),
@@ -229,7 +229,7 @@ func findEndpoint(index *Index, name string) Detail {
 	detail := endpointDetail{
 		Endpoint:   found.id(),
 		Method:     found.Method,
-		Path:       found.route(),
+		Path:       found.Route,
 		Resource:   found.resource.Name,
 		Tags:       nonNil(found.Tags),
 		Deprecated: found.Deprecated,
