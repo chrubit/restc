@@ -60,6 +60,7 @@ them is still valid. [v1/greeter](v1/greeter/) follows all of them and is the re
 ## Validations
 
 - Prefer the built-in ones. Document every custom validation, and use it.
+- Every validation states its `message`, the sentence reported when it fails.
 - Declare all custom validations centrally, in one `validations {}` block, in
   `validations.rsl`.
 

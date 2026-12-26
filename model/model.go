@@ -177,6 +177,10 @@ type Validation struct {
 	// Custom means the rule is declared in Model.Validations and the plugin implements it.
 	Custom bool   `json:"custom,omitempty"`
 	Doc    string `json:"doc,omitempty"`
+
+	// Message is the failure message to report, always set: the declared one of a custom
+	// rule, and Name for a built-in one.
+	Message string `json:"message"`
 }
 
 // Field is a field of a message or a member of a union.
@@ -253,7 +257,7 @@ type ValidationDef struct {
 	// list, map or enum.
 	AppliesTo []string `json:"applies_to,omitempty"`
 
-	// Message is the default failure message, when written.
+	// Message is the failure message, always set.
 	Message string   `json:"message,omitempty"`
 	Doc     string   `json:"doc,omitempty"`
 	Pos     Position `json:"pos"`

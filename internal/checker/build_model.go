@@ -9,6 +9,7 @@ import (
 
 	"github.com/chrubit/restc/internal/ast"
 	"github.com/chrubit/restc/internal/token"
+	"github.com/chrubit/restc/internal/validation"
 	"github.com/chrubit/restc/model"
 )
 
@@ -270,9 +271,21 @@ func (c *Checker) buildValidations(field *ast.Field) []model.Validation {
 			Value:  rule.Value,
 			Custom: rule.Custom,
 			Doc:    properties[index].Doc,
+
+			Message: c.validationMessage(rule),
 		})
 	}
 	return built
+}
+
+// validationMessage returns the declared message of a custom validation, and the name of a
+// built-in one.
+func (c *Checker) validationMessage(rule validation.Validation) string {
+	if !rule.Custom {
+		return rule.Name
+	}
+	definition, _ := c.validations.Find(rule.Name, validation.ALL_TARGET)
+	return definition.Message
 }
 
 // validationProperties returns the properties behind the validations of a field, in the same

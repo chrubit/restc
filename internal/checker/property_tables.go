@@ -132,5 +132,5 @@ var errorOverrideTable = []propertySpec{
 // validationFieldTable lists the keys of a custom validation declaration.
 var validationFieldTable = []propertySpec{
 	{key: APPLIES_TO_KEY, kind: ANY_VALUE, required: true},
-	{key: MESSAGE_KEY, kind: TEXT_VALUE},
+	{key: MESSAGE_KEY, kind: TEXT_VALUE, required: true},
 }

@@ -84,7 +84,7 @@ type Definition struct {
 	// CustomList says the argument is a list of CustomType.
 	CustomList bool
 
-	// Message is the failure message of a custom validation; empty when none is written.
+	// Message is the failure message of a custom validation.
 	Message string
 }
 
