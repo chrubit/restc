@@ -29,7 +29,7 @@ var viaValues = []string{PATH_VIA, QUERY_VIA, HEADER_VIA, BODY_VIA, COOKIE_VIA, 
 
 // keysForbiddenInUnion are meaningless on a union member, which is always in the body.
 var keysForbiddenInUnion = slices.Concat(
-	[]string{VIA_KEY, NAME_KEY, SEPARATOR_KEY, DEFAULT_KEY}, cookieKeys)
+	[]string{VIA_KEY, NAME_KEY, DEFAULT_KEY}, cookieKeys)
 
 // checkMessageFields checks the settings of every message field and union member.
 func (c *Checker) checkMessageFields() {
@@ -53,7 +53,6 @@ func (c *Checker) checkMessageField(field *ast.Field, inResponse bool) {
 	c.resolveVia(field)
 	c.checkTypeForVia(field)
 	c.checkPathRequired(field)
-	c.checkSeparator(field)
 	c.checkWireName(field)
 	c.checkCookieAttributes(field, inResponse)
 	c.rejectStreamFlags(field, describe("field", field.Name))
@@ -141,17 +140,12 @@ func (c *Checker) checkTypeForVia(field *ast.Field) {
 	c.report(field.Type.Pos, ErrTypeNotAllowedForVia, field.Name, field.Type.String(), via)
 }
 
-// isTypeAllowedForVia says what each location can carry: anything in the body, lists also in
-// the query, raw bytes also in multipart, and single plain values elsewhere.
+// isTypeAllowedForVia says what each location can carry: anything in the body, raw bytes also
+// in multipart, and single plain values elsewhere.
 func isTypeAllowedForVia(fieldType *resolvedType, via string) bool {
 	switch via {
 	case BODY_VIA:
 		return true
-	case QUERY_VIA:
-		if fieldType.kind == LIST_KIND {
-			return isPlainValue(fieldType.elem)
-		}
-		return isPlainValue(fieldType)
 	case MULTIPART_VIA:
 		return isPlainValue(fieldType) || isBytes(fieldType)
 	default:
@@ -174,33 +168,6 @@ func (c *Checker) checkPathRequired(field *ast.Field) {
 	if c.program.values.via[field] == PATH_VIA && !field.Required {
 		c.report(field.Pos, ErrPathFieldNotRequired, field.Name)
 	}
-}
-
-// checkSeparator requires a separator on query lists and rejects it elsewhere.
-func (c *Checker) checkSeparator(field *ast.Field) {
-	via := c.program.values.via[field]
-	fieldType := c.program.links.fieldTypes[field]
-	if via == "" || fieldType == nil {
-		return
-	}
-
-	separator := findProperty(field.Properties, SEPARATOR_KEY)
-	if via == QUERY_VIA && fieldType.kind == LIST_KIND {
-		c.checkQueryListSeparator(field, separator)
-		return
-	}
-	if separator != nil {
-		c.report(separator.Pos, ErrUnexpectedSeparator, field.Name)
-	}
-}
-
-// checkQueryListSeparator checks the separator of a query list.
-func (c *Checker) checkQueryListSeparator(field *ast.Field, separator *ast.Property) {
-	if separator == nil {
-		c.report(field.Pos, ErrMissingSeparator, field.Name)
-		return
-	}
-	c.checkValueKind(*separator, TEXT_VALUE)
 }
 
 // checkWireName allows name only where the wire name can differ: headers and cookies.

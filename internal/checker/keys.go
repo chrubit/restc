@@ -33,7 +33,6 @@ const (
 	SCHEMA_KEY              = "schema"
 	SCOPES_KEY              = "scopes"
 	SECURE_KEY              = "secure"
-	SEPARATOR_KEY           = "separator"
 	STATUS_KEY              = "status"
 	SUNSET_KEY              = "sunset"
 	TAGS_KEY                = "tags"

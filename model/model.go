@@ -198,9 +198,6 @@ type Field struct {
 	// WireName is the header or cookie name; absent when not written.
 	WireName string `json:"wire_name,omitempty"`
 
-	// Separator splits the items of a query list. Always set for one, never otherwise.
-	Separator string `json:"separator,omitempty"`
-
 	// Cookie holds the attributes of a cookie the response sets. Always set for a cookie
 	// field of a message that is a response, never otherwise. A request ignores it.
 	Cookie *CookieAttributes `json:"cookie,omitempty"`

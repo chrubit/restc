@@ -139,12 +139,6 @@ var (
 	// Args: field.
 	ErrPathFieldNotRequired = newError("path field must be required", "field %q")
 
-	// Args: field.
-	ErrMissingSeparator = newError("query list needs a separator", "field %q")
-
-	// Args: field.
-	ErrUnexpectedSeparator = newError("separator is only for query lists", "field %q")
-
 	// Args: field, via.
 	ErrNameNotAllowed = newError("name is only for header and cookie fields", "field %q uses via %q")
 
