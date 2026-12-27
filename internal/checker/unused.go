@@ -8,8 +8,8 @@ import (
 	"github.com/chrubit/restc/internal/ast"
 )
 
-// checkUnusedDeclarations warns about declarations nothing refers to. It does nothing when
-// there are errors, because broken references would make used items look unused.
+// checkUnusedDeclarations rejects declarations nothing refers to. It does nothing when
+// there are other errors, because broken references would make used items look unused.
 func (c *Checker) checkUnusedDeclarations() {
 	if c.HasErrors() {
 		return
@@ -21,13 +21,13 @@ func (c *Checker) checkUnusedDeclarations() {
 	c.checkValidationsUsed()
 }
 
-// checkDeclarationUsed warns about one unused declaration.
+// checkDeclarationUsed rejects one unused declaration.
 func (c *Checker) checkDeclarationUsed(declaration ast.Declaration, used map[ast.Declaration]bool) {
 	if !canBeReferenced(declaration) || used[declaration] {
 		return
 	}
 	name, kind, pos := describeDeclaration(declaration)
-	c.report(pos, WarnUnusedDeclaration, describe(unusedKindName(kind), name))
+	c.report(pos, ErrUnusedDeclaration, describe(unusedKindName(kind), name))
 }
 
 // canBeReferenced excludes services, resources and overrides of built-in errors, which matter
@@ -44,7 +44,7 @@ func canBeReferenced(declaration ast.Declaration) bool {
 	}
 }
 
-// unusedKindName is the keyword shown in the warning.
+// unusedKindName is the keyword shown in the diagnostic.
 func unusedKindName(kind symbolKind) string {
 	switch kind {
 	case SECURITY_SYMBOL:
@@ -109,13 +109,13 @@ func (c *Checker) markReferencedBlockNames(used map[ast.Declaration]bool) {
 	}
 }
 
-// checkValidationsUsed warns when no field uses any of the custom validations.
+// checkValidationsUsed rejects a validations block when no field uses any of the custom validations.
 func (c *Checker) checkValidationsUsed() {
 	usedKeys := c.usedValidationNames()
 	for _, block := range c.program.validations {
 		isUsed := slices.ContainsFunc(block.Fields, func(field ast.Field) bool { return usedKeys[field.Name] })
 		if !isUsed {
-			c.report(block.Pos, WarnUnusedDeclaration, validationsBlockDescription)
+			c.report(block.Pos, ErrUnusedDeclaration, validationsBlockDescription)
 		}
 	}
 }

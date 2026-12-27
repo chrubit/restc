@@ -249,6 +249,9 @@ var (
 
 	// Args: setting, attribute.
 	ErrCookieRequirement = newError("cookie requires another attribute value", "%s requires %s")
+
+	// Args: description of the declaration.
+	ErrUnusedDeclaration = newError("declaration is never used", "%s")
 )
 
 // The rules that only warn.
@@ -260,9 +263,6 @@ var (
 
 	// Args: field, suggestedName.
 	WarnUnderscoreHeaderName = newWarning("header name contains an underscore", "field %q: set name explicitly, for example name: %q")
-
-	// Args: description of the declaration.
-	WarnUnusedDeclaration = newWarning("declaration is never used", "%s")
 )
 
 // Words and phrases that fill the detail templates, kept here so all message text is in one
