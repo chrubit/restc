@@ -65,6 +65,7 @@ func (c *Checker) CheckProperties(ctx context.Context) error {
 	c.checkMessageFields()
 	c.checkViaPerUsage()
 	c.checkOneBodyKind()
+	c.checkConstructibleMessages()
 	return nil
 }
 

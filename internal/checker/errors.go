@@ -252,6 +252,9 @@ var (
 
 	// Args: description of the declaration.
 	ErrUnusedDeclaration = newError("declaration is never used", "%s")
+
+	// Args: message, field, message, the chain of fields, such as "A.b -> B.a -> A".
+	ErrUnconstructibleMessage = newError("message can never be constructed", "%q: required field %q refers back to %q (%s)")
 )
 
 // The rules that only warn.
